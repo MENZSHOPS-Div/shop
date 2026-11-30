@@ -40,13 +40,12 @@
   <!-- Template Stylesheet -->
 
   <link href="css/style.css" rel="stylesheet">
+    <link href="css/hero-banner.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-</head>
 
-<head>
+
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-</head>
 
 <style>
   .icon {
@@ -1296,6 +1295,7 @@
     }
   }
 </style>
+</head>
 
 <body>
   <div class="container-xxl bg-white p-0">
@@ -1336,9 +1336,14 @@
 
             <a href="booking.html" class="nav-item nav-link">Contact</a>
 
+        </div>
+      </div>
+
       </nav>
 
       <div class="container-xxl py-5 hero-header mb-5">
+        <div class="hero-slides" id="heroSlides"></div>
+        <div class="hero-overlay"></div>
         <div class="container my-5 py-5">
           <div class="row g-5">
             <div class="col-lg-6 text-lg-start">
@@ -1565,7 +1570,7 @@
                 <div class="py-2 text-center">
 
 
-                  <h class="lead fw-bold" style="font-family: sarabun; color: #0F172B ">แบบฟอร์มชำระเงิน</h>
+                  <span class="lead fw-bold" style="font-family: sarabun; color: #0F172B ">แบบฟอร์มชำระเงิน</span>
                   <p style="font-family: sarabun;">กรุณาตรวจสอบรายการสินค้า และชำระเงิน
                     ก่อนกดยืนยันคำสั่งซื้อ</p>
                   <p class="text-center fw-bold" style="font-family: sarabun; color:darkorange">
@@ -1854,6 +1859,8 @@ console.log("Amount:", amount);
 
                   </div>
                 </div>
+              </div>
+            </div>
             </main>
           </div>
         </div>
@@ -1863,9 +1870,9 @@ console.log("Amount:", amount);
     <a id="floating-img" href="https://lin.ee/aRPDrkm">
       <div style="cursor: pointer;" class="nav-profile-cart">
         <img src="https://img2.pic.in.th/pic/admin-contact-1.png" style="width: 80px; height: 80px;">
-      </div>  
       </div>
     </a>
+    </div>
     <script>
        document.getElementById("province").addEventListener("change", function() {
   renderSummaryCarts() ; // ไม่ต้องส่ง event แล้ว
@@ -1970,14 +1977,15 @@ function renderSummaryCarts() {
         </div>
       </div>
 
-      <modal id="loadingModal" class="modal" style="display: block;">
+      <div id="loadingModal" class="modal" style="display: block;">
         <div class="modal-content">
           <div class="modal-body">
 
                    <p>รอสักครู่......</p>
           </div>
         </div>
-      </modal>
+      </div>
+    </div>
 
 
       <script>
@@ -2495,6 +2503,7 @@ async function sendLineMessage() {
       
       <!-- Template Javascript -->
       <script src="js/main.js"></script>
+    <script src="js/hero-banner.js"></script>
 </body>
 
 </html>
