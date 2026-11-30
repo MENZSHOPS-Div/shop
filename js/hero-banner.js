@@ -5,10 +5,10 @@
 (function () {
     // ===== ตั้งค่า: ชื่อไฟล์ภาพในโฟลเดอร์ image/ (เพิ่ม/ลด/สลับลำดับได้) =====
     var BANNER_IMAGES = [
-        'image/banner-1.jpg',
-        'image/banner-2.jpg',
-        'image/banner-3.jpg',
-        'image/banner-4.jpg'
+        'image/2.png',
+        'image/4.png',
+        'image/3.png',
+        'image/5.png'
     ];
     var INTERVAL_MS = 5000;   // เปลี่ยนภาพทุกกี่มิลลิวินาที (5000 = 5 วินาที)
     var FADE_MS = 1500;       // ต้องเท่ากับ transition ของ .hero-slide ใน css/hero-banner.css
