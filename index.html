@@ -1,475 +1,126 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MENZSHOPS — ร้านค้าสำหรับสุภาพบุรุษ</title>
+<meta name="description" content="MENZSHOPS ร้านค้าสำหรับสุภาพบุรุษ น้ำหอม วิตามินบำรุง และเจลสปาสำหรับผู้ชาย">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet"></head>
+<body><div id="nav"></div>
+<header class="hero" style="padding-top:62px">
+ <div class="hero-slides" id="heroSlides"></div>
+</header>
+<script>
+  (function () {
+    // ===== ตั้งค่า: ชื่อไฟล์ภาพในโฟลเดอร์ image/ (เพิ่ม/ลด/สลับลำดับได้) =====
+    var BANNER_IMAGES = [
+        'image/2.png',
+        'image/4.png',
+        'image/3.png',
+        'image/5.png'
+    ];
+    var INTERVAL_MS = 5000;   // เปลี่ยนภาพทุกกี่มิลลิวินาที (5000 = 5 วินาที)
+    var FADE_MS = 1500;       // ต้องเท่ากับ transition ของ .hero-slide ใน css/hero-banner.css
+    // =======================================================================
 
-<head>
-    <meta charset="utf-8">
-    <title>MENZSHOPS</title>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <meta content="" name="keywords">
-    <meta content="" name="description">
+    var box = document.getElementById('heroSlides');
+    if (!box) return;
 
-    <!-- Favicon -->
-    <link href="img/favicon.ico" rel="icon">
+    // โหลดภาพก่อน เก็บเฉพาะภาพที่มีไฟล์จริง (ถ้ายังไม่ได้ใส่ไฟล์ จะใช้พื้นหลังเดิม bg.png)
+    var loaded = [];
+    var pending = BANNER_IMAGES.length;
 
-    <!-- Google Web Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    BANNER_IMAGES.forEach(function (src, i) {
+        var img = new Image();
+        img.onload = function () { loaded[i] = src; done(); };
+        img.onerror = function () { done(); };
+        img.src = src;
+    });
 
-    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Nunito:wght@600;700;800&family=Pacifico&display=swap"
-        rel="stylesheet">
-
-    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@100..700&family=Sarabun:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800&display=swap"
-        rel="stylesheet">
-
-    <!-- Icon Font Stylesheet -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css"
-        rel="stylesheet">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css"
-        rel="stylesheet">
-
-    <!-- Font Awesome 6 -->
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-    <!-- Libraries Stylesheet -->
-    <link href="lib/animate/animate.min.css" rel="stylesheet">
-    <link href="lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
-
-    <link href="lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css"
-        rel="stylesheet" />
-
-    <!-- Customized Bootstrap Stylesheet -->
-    <link href="css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Template Stylesheet -->
-    <link href="css/style.css" rel="stylesheet">
-    <link href="css/hero-banner.css" rel="stylesheet">
-
-<style>
-
-    .hero-header {
-        background: url("css/img/bg.png");
-        background-position: center center;
-        background-repeat: no-repeat;
-        background-size: cover;
+    function done() {
+        if (--pending > 0) return;
+        start(loaded.filter(Boolean));
     }
 
-    .icon {
-        height: 40px;
+    function start(list) {
+        if (!list.length) return;
+
+        var slides = list.map(function (src) {
+            var d = document.createElement('div');
+            d.className = 'hero-slide';
+            d.style.backgroundImage = 'url("' + src + '")';
+            box.appendChild(d);
+            return d;
+        });
+
+        var current = 0;
+        slides[0].classList.add('active');
+        if (slides.length < 2) return;
+
+        setInterval(function () {
+            var old = slides[current];
+            current = (current + 1) % slides.length;
+
+            old.classList.remove('active');
+            old.classList.add('prev');
+            slides[current].classList.add('active');
+
+            setTimeout(function () { old.classList.remove('prev'); }, FADE_MS + 100);
+        }, INTERVAL_MS);
     }
-
-    .logo-img {
-        width: 40px;
-    }
-
-    .logo-text {
-        font-family: "sarabun";
-    }
-    #floating-img {
-    position: fixed;
-    bottom: 50px;
-    /* ปรับตำแหน่งแนวตั้ง */
-    right: 10px;
-    /* ปรับตำแหน่งแนวนอน */
-    width: 100px;
-    height: 100px;
-    right: 30px;
-    background: rgba(247, 246, 246, 0.1);
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-    z-index: 9999;
-    /* ให้ไอคอนอยู่ด้านบน */
-  }
-
-     #floating-icon {
-    position: relative;
-    top: auto;
-    right: auto;
-    order: 1;
-    width: 40px;
-    height: 40px;
-    flex: 0 0 40px;
-    margin-left: auto;
-    margin-right: 0;
-    background: #fff;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-    z-index: 1001;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
-    transition: background-color .2s ease, transform .2s ease;
-  }
-
-  #floating-icon:hover {
-    background: #f3f4f6;
-    transform: translateY(-1px);
-  }
-
-  #floating-icon .fa-cart-shopping {
-    font-size: 18px;
-    color: #dc3545;
-  }
-
-  #floating-icon .cartcount {
-    top: -6px;
-    right: -7px;
-    width: 20px;
-    height: 20px;
-    font-size: 11px;
-  }
-
-    .b-example-divider {
-        width: 100%;
-        height: 4rem;
-        background-color: rgba(0, 0, 0, .1);
-        border: solid rgba(0, 0, 0, .15);
-        border-width: 1px 0;
-        box-shadow:
-            inset 0 .5em 1.5em rgba(0, 0, 0, .1),
-            inset 0 .125em .5em rgba(0, 0, 0, .15);
-    }
-
-    @media(max-width: 728px) {
-
-        #MENZSHOPS {
-            font-size: 1.5rem;
-        }
-
-    }
-
-</style>
-</head>
-
-<body>
-
-     <div class="container-xxl bg-white p-0">
-    <!-- Spinner Start -->
-    <div id="spinner"
-      class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
-      <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
-        <span class="sr-only">Loading...</span>
-      </div>
-    </div>
-    <!-- Spinner End -->
-
-
-    <!-- Navbar & Hero Start -->
-    <div class="container-xxl position-relative p-0">
-      <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4 px-lg-5 py-3 py-lg-0">
-      
-        <!-- <img src="img/logo.png" alt="Logo"> -->
-
-        <div id="floating-icon">
-          <div onclick="openCart()" style="cursor: pointer;" class="nav-profile-cart">
-            <i class="fas fa-cart-shopping"></i>
-            <div id="cartcount" class="cartcount" style="display: none;">0</div>
-          </div>
-        </div>
-
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
-          <span class="fa fa-bars"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarCollapse">
-          <div class="navbar-nav ms-auto py-0 pe-4">
-            <a href="index.html" class="nav-item nav-link active">Home</a>
-
-
-            <a href="menu.html" class="nav-item nav-link ">Shop</a>
-            <a href="contact.html" class="nav-item nav-link">Ship</a>
-            <a href="service.html" class="nav-item nav-link">tracking</a>
-
-            <a href="booking.html" class="nav-item nav-link">Contact</a>
-              <a href="login.html" class="nav-item nav-link">###</a>
-        </div>
-      </div>
-
-      </nav>
-
-      <div class="container-xxl py-5 hero-header mb-5">
-        <div class="hero-slides" id="heroSlides"></div>
-        <div class="hero-overlay"></div>
-        <div class="container my-5 py-5">
-          <div class="row g-5">
-            <div class="col-lg-6 text-lg-start">
-              <h1 class="display-3  animated slideInLeft" style="color:darkorange;">MENZSHOPS<br><small
-                  class="text-white fs-1" style="font-family: sarabun;">Shop for gentlemen</small></h1>
-
-
-            </div>
-
-          </div>
-        </div>
-      </div>
-    </div>
-        <!-- Navbar & Hero End -->
-       <section class="service_section">
-    <div class="container-fluid">
-      <div class="row">
-        <div class="col-md-6 col-lg-3">
-          <div class="box ">
-            <div class="img-box">
-              <img src="images/feature-1.png" alt="">
-            </div>
-            <div class="detail-box">
-              <h5>
-                Fast Delivery
-              </h5>
-              <p>
-                ส่งด่วนทันที ถึงภายใน 1 ชม. ให้บริการเฉพาะ พื้นที่ กรุงเทพมหานคร และ ปริมณฑล
-              </p>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="box ">
-            <div class="img-box">
-              <img src="images/feature-2.png" alt="">
-            </div>
-            <div class="detail-box">
-              <h5>
-                Free Shiping
-              </h5>
-              <p>
-                จัดส่งฟรีสำหรับคำสั่งซื้อ 300 บาทขึ้นไป
-              </p>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="box ">
-            <div class="img-box">
-              <img src="images/feature-3.png" alt="">
-            </div>
-            <div class="detail-box">
-              <h5>
-                Best Quality
-              </h5>
-              <p>
-                เราคัดสรรสินค้าที่มีคุณภาพและคุ้มค่าที่สุดสำหรับคุณ
-              </p>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="box ">
-            <div class="img-box">
-              <img src="images/feature-4.png" alt="">
-            </div>
-            <div class="detail-box">
-              <h5>
-                24x7 Customer support
-              </h5>
-              <p>
-            เราพร้อมให้บริการคุณ ทุกวัน เวลา 8.00 น - 22.00 น. 
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-        <!-- Service Start -->
-
-        <div class="container-xxl py-5">
-
-            <div class="container">
-
-                <div class="row g-4">
-
-
-                    <!-- Shop -->
-
-                    <a href="menu.html"
-                        style="cursor: pointer;"
-                        class="col-lg-3 col-sm-6 wow fadeInUp"
-                        data-wow-delay="0.1s">
-
-                        <div class="service-item rounded pt-3">
-
-                            <div class="p-4">
-
-                                <i class="fa-solid fa-cart-shopping"></i>
-
-                                <h5>Shop</h5>
-
-                                <p>Let's shopping now.</p>
-
-                            </div>
-
-                        </div>
-
-                    </a>
-
-
-                    <!-- Ship -->
-
-                    <a href="contact.html"
-                        style="cursor: pointer;"
-                        class="col-lg-3 col-sm-6 wow fadeInUp"
-                        data-wow-delay="0.3s">
-
-                        <div class="service-item rounded pt-3">
-
-                            <div class="p-4">
-
-                                <i class="fa-solid fa-truck"></i>
-
-                                <h5>Ship</h5>
-
-                                <p>Read shipping and delivery detail.</p>
-
-                            </div>
-
-                        </div>
-
-                    </a>
-
-
-                    <!-- Tracking -->
-
-                    <a href="service.html"
-                        style="cursor: pointer;"
-                        class="col-lg-3 col-sm-6 wow fadeInUp"
-                        data-wow-delay="0.5s">
-
-                        <div class="service-item rounded pt-3">
-
-                            <div class="p-4">
-
-                                <i class="fa-solid fa-square-check"></i>
-
-                                <h5>Tracking</h5>
-
-                                <p>Check a shipping status.</p>
-
-                            </div>
-
-                        </div>
-
-                    </a>
-
-
-                    <!-- Contact -->
-
-                    <a href="booking.html"
-                        style="cursor: pointer;"
-                        class="col-lg-3 col-sm-6 wow fadeInUp"
-                        data-wow-delay="0.7s">
-
-                        <div class="service-item rounded pt-3">
-
-                            <div class="p-4">
-
-                                <i class="fa-solid fa-user-tie"></i>
-
-                                <h5>Contact</h5>
-
-                                <p>Contact with admin.</p>
-
-                            </div>
-
-                        </div>
-
-                    </a>
-
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- Service End -->
-
-
-        <div class="b-example-divider"
-            style="justify-content: center;">
-        </div>
-
-
-        <!-- Footer Start -->
-
-        <div class="container">
-
-            <div class="copyright">
-
-                <div class="row">
-
-                    <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
-
-                        &copy;
-
-                        <a class="border-bottom"
-                            href="#">
-                            https://www.menzshops.com
-                        </a>,
-
-                        Designed By
-
-                        <a class="border-bottom"
-                            href="">
-                            MENZSHOPS
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- Footer End -->
-
-
-        <!-- Floating Contact Button -->
-
-            <a id="floating-img" href="https://lin.ee/aRPDrkm">
-      <div style="cursor: pointer;" class="nav-profile-cart">
-        <img src="https://img2.pic.in.th/pic/admin-contact-1.png" style="width: 80px; height: 80px;">
-       
-      </div>
-    </a>
-
-
-    </div>
-
-
-    <!-- JavaScript Libraries -->
-
-    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
-
-    <script src="lib/wow/wow.min.js"></script>
-
-    <script src="lib/easing/easing.min.js"></script>
-
-    <script src="lib/waypoints/waypoints.min.js"></script>
-
-    <script src="lib/counterup/counterup.min.js"></script>
-
-    <script src="lib/owlcarousel/owl.carousel.min.js"></script>
-
-    <script src="lib/tempusdominus/js/moment.min.js"></script>
-
-    <script src="lib/tempusdominus/js/moment-timezone.min.js"></script>
-
-    <script src="lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js"></script>
-
-
-    <!-- Template Javascript -->
-
-    <script src="js/main.js"></script>
-    <script src="js/hero-banner.js"></script>
-
-</body>
-
-</html>
+})();
+
+</script>
+<main>
+<section class="section" id="collections"><div class="container">
+ <div class="text-center mb-5 reveal"><h2>Best Deal</h2><p class="lead-muted mx-auto">สินค้าราคาพิเศษ</p></div>
+
+ <div class="row align-items-center g-5 mb-5 reveal">
+  <div class="col-md-6"><div class="frame"><img src="img/kamaga2.png" alt="" loading="lazy"></div></div>
+  <div class="col-md-6"><h2>Kamaga Oral Jelly</h2>
+   <p class="lead-muted">1 กล่อง (คละรสชาติ 50 ชิ้น) ราคา 1,590 บาท</p><br>
+      <p class="lead-muted" style="font-size: 0.75rem;">ราคาปกติ 2,590 บาท</p>
+   <a href="shop.html" class="btn btn-brass">ดูสินค้าทั้งหมด</a></div></div>
+
+ <div class="row align-items-center g-5 mb-5 flex-md-row-reverse reveal">
+  <div class="col-md-6"><div class="frame"><img src="img/pfizer2.png" alt="" loading="lazy"></div></div>
+  <div class="col-md-6"><h2>Pfizer</h2>
+   <p class="lead-muted">1 กระปุก 30เม็ด(100mg) ราคา 1,690 บาท</p><br>
+     <p class="lead-muted" style="font-size: 0.75rem;">ราคาปกติ 2,590 บาท</p>
+   <a href="shop.html" class="btn btn-brass">ดูสินค้าทั้งหมด</a></div></div>
+
+ <div class="row align-items-center g-5 reveal">
+  <div class="col-md-6"><div class="frame"><img src="img/cialis30.png" alt="" loading="lazy"></div></div>
+  <div class="col-md-6"><h2>Cialis</h2>
+ <p class="lead-muted">1 กระปุก 30เม็ด(20mg) ราคา 1,690 บาท</p><br>
+   <p class="lead-muted" style="font-size: 0.75rem;">ราคาปกติ 2,590 บาท</p>
+   <a href="shop.html" class="btn btn-brass">ดูสินค้าทั้งหมด</a></div></div>
+</div></section>
+
+<section class="section"><div class="container"><div class="row g-4 text-center">
+ <div class="col-6 col-md-3 reveal"><div class="plate stat"><b data-count="25000" data-suffix="+">0</b>ลูกค้าที่ไว้วางใจ</div></div>
+ <div class="col-6 col-md-3 reveal"><div class="plate stat"><b data-count="40" data-suffix="+">0</b>รายการสินค้า</div></div>
+ <div class="col-6 col-md-3 reveal"><div class="plate stat"><b data-count="98" data-suffix="%">0</b>ความพึงพอใจ</div></div>
+ <div class="col-6 col-md-3 reveal"><div class="plate stat"><b data-count="7" data-suffix=" ปี">0</b>ประสบการณ์</div></div>
+</div></div></section>
+
+<section class="section" id="reviews"><div class="container">
+ <h2 class="text-center mb-4 reveal">เสียงจากลูกค้า</h2>
+ <div id="quoteCar" class="carousel slide reveal" data-bs-ride="carousel"><div class="carousel-inner">
+  <div class="carousel-item active"><div class="plate quote"><p>“Noir Sovereign ติดทนจริง ใส่ตอนเช้าถึงเย็นยังมีกลิ่นอยู่ มีคนทักตลอด”</p><b>คุณธนากร — กรุงเทพฯ</b></div></div>
+  <div class="carousel-item"><div class="plate quote"><p>“กินวิตามินรวมมาสองเดือน ตื่นมาสดชื่นขึ้นชัดเจน แพ็กเกจสวยและส่งไว”</p><b>คุณพงศกร — เชียงใหม่</b></div></div>
+  <div class="carousel-item"><div class="plate quote"><p>“เจลสปากลิ่นซีดาร์ผ่อนคลายมาก หลังเลิกงานอาบแล้วหายเหนื่อย”</p><b>คุณวีรภัทร — ขอนแก่น</b></div></div>
+ </div>
+ <div class="carousel-indicators position-static mt-3"><button data-bs-target="#quoteCar" data-bs-slide-to="0" class="active"></button><button data-bs-target="#quoteCar" data-bs-slide-to="1"></button><button data-bs-target="#quoteCar" data-bs-slide-to="2"></button></div></div>
+</div></section>
+
+<section class="section"><div class="container"><div class="plate p-4 p-md-5 text-center reveal" style="max-width:720px;margin:auto">
+ <h2>รับสิทธิพิเศษก่อนใคร</h2><p>สมัครจดหมายข่าวรับส่วนลด 10% สำหรับการสั่งซื้อครั้งแรก</p>
+ <form id="newsForm" class="d-flex flex-column flex-sm-row gap-2 needs-validation" novalidate>
+  <input type="email" class="form-control" placeholder="อีเมลของคุณ" required aria-label="อีเมล">
+  <button class="btn btn-brass text-nowrap">สมัครรับข่าว</button></form>
+</div></div></section>
+</main>
+<div id="foot"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/main.js"></script></body></html>

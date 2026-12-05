@@ -1,660 +1,79 @@
-<!DOCTYPE html>
-<html lang="th">
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ชำระเงิน — MENZSHOPS</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet"></head>
+<body class="page-checkout"><div id="nav"></div>
+<main class="section" style="padding-top:7rem"><div class="container">
+ <div class="text-center mb-4"><h1>แบบฟอร์มคำสั่งซื้อ</h1>
+  <p class="lead-muted mx-auto">กรุณาชำระเงินก่อนกดยืนยันคำสั่งซื้อ<br><b style="color:var(--gold)">ไม่มีบริการเก็บเงินปลายทาง</b></p></div>
+ <div class="row g-4">
+  <div class="col-lg-4 order-lg-last"><div class="plate p-4 sticky-sum">
+   <h2 class="h5">สรุปรายการสินค้า</h2><small>เลขคำสั่งซื้อ <b id="ordernumber"></b></small>
+   <ul id="summaryCart" class="list-unstyled mt-3 mb-0"></ul><hr style="border-color:#4a403b">
+   <div class="d-flex justify-content-between fs-5"><span>ยอดชำระ</span><b class="price" id="amount">0.00</b></div></div></div>
+  <div class="col-lg-8"><div class="plate p-4">
+   <ol class="steps"><li data-pill="1" class="on">1 ข้อมูลผู้รับ</li><li data-pill="2">2 ขนส่ง</li><li data-pill="3">3 ชำระเงิน</li></ol>
 
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+   <section data-step="1"><h2 class="h5 mb-3">ข้อมูลผู้รับ</h2><div class="row g-3">
+    <div class="col-md-6"><label class="form-label" for="firstName">ชื่อ</label><input id="firstName" class="form-control" required><div class="invalid-feedback">กรุณากรอกชื่อ</div></div>
+    <div class="col-md-6"><label class="form-label" for="lastName">นามสกุล</label><input id="lastName" class="form-control" required><div class="invalid-feedback">กรุณากรอกนามสกุล</div></div>
+    <div class="col-12"><label class="form-label" for="email">อีเมล</label><input type="email" id="email" class="form-control" placeholder="example@email.com" required><div class="invalid-feedback">กรุณากรอกอีเมลให้ถูกต้อง</div></div>
+    <div class="col-12"><label class="form-label" for="address">ที่อยู่</label><input id="address" class="form-control" required><div class="invalid-feedback">กรุณากรอกที่อยู่</div></div>
+    <div class="col-md-4"><label class="form-label" for="province">จังหวัด</label><select id="province" class="form-select" required><option value="" selected disabled>กำลังโหลด...</option></select><div class="invalid-feedback">กรุณาเลือกจังหวัด</div></div>
+    <div class="col-md-4"><label class="form-label" for="zipcode">รหัสไปรษณีย์</label><input id="zipcode" class="form-control" inputmode="numeric" maxlength="5" required><div class="invalid-feedback">กรุณากรอกรหัสไปรษณีย์ 5 หลัก</div></div>
+    <div class="col-md-4"><label class="form-label" for="tel">โทรศัพท์</label><input type="tel" id="tel" class="form-control" inputmode="numeric" maxlength="10" required><div class="invalid-feedback">กรุณากรอกเบอร์โทร 9-10 หลัก</div></div>
+   </div><button class="btn btn-brass w-100 mt-4" data-go="2">ทำรายการต่อ</button></section>
 
-<title>Checkout</title>
+   <section data-step="2" class="d-none"><h2 class="h5 mb-3">เลือกขนส่ง</h2>
+    <div class="ship-card"><b>Flash Express</b><div class="small mt-2">กรุงเทพฯ และปริมณฑล 1-2 วัน<br>ต่างจังหวัด 2-3 วัน<br>พื้นที่ห่างไกล 3-5 วัน<br>ฟรีค่าจัดส่ง (บางพื้นที่อาจมีค่าบริการเพิ่ม)</div></div>
+    <div class="d-flex gap-2 mt-4"><button class="btn btn-wine" data-go="1">ย้อนกลับ</button><button class="btn btn-brass flex-grow-1" data-go="3">ดำเนินการต่อ</button></div></section>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
+   <section data-step="3" class="d-none"><h2 class="h5 mb-3">ชำระเงิน</h2><div class="row g-3">
+    <div class="col-6"><label class="pay-card"><input type="radio" name="pay" value="qr"><img class="payment-logo" src="img/promptpay.png" alt="" data-f="1" onerror="this.style.display='none'"><span>PromptPay QR</span></label></div>
+    <div class="col-6"><label class="pay-card"><input type="radio" name="pay" value="transfer"><img class="payment-logo" src="img/banktransfer.png" alt="" data-f="1" onerror="this.style.display='none'"><span>โอนผ่านธนาคาร</span></label></div>
+    <div class="col-6"><label class="pay-card"><input type="radio" name="pay" value="credit"><img class="payment-logo" src="img/qrcredit.png" alt="" data-f="1" onerror="this.style.display='none'"><span>Credit Card</span></label></div>
+    <div class="col-6"><label class="pay-card"><input type="radio" name="pay" value="truemoney"><img class="payment-logo" src="img/tmn.png" alt="" data-f="1" onerror="this.style.display='none'"><span>TrueMoney Wallet</span></label></div>
+   </div>
+   <button class="btn btn-brass btn-lg w-100 mt-4" onclick="openChoice()">ชำระเงิน</button>
+   <button class="btn btn-wine w-100 mt-2" data-go="2">ย้อนกลับ</button>
+   <hr style="border-color:#4a403b" class="my-4">
+   <button id="completebtn" class="btn btn-brass btn-lg w-100" onclick="sendAll(event)" disabled>ยืนยันคำสั่งซื้อ (แนบสลิปก่อน)</button></section>
+  </div></div></div>
+</div></main>
 
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- หน้าต่างชำระเงิน -->
+<div class="modal fade" id="payModal" tabindex="-1" aria-label="ชำระเงิน"><div class="modal-dialog modal-dialog-centered"><div class="modal-content plate p-3">
+ <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h5 m-0">ชำระเงิน</h2><button class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="ปิด"></button></div>
+ <div class="text-center">
+  <div id="pane-qr" class="d-none"><img src="https://img2.pic.in.th/pic/22145.png" class="pay-banner" alt="PromptPay" data-f="1"><img id="qrImage" class="pay-banner mt-2" alt="QR PromptPay" data-f="1"></div>
+  <div id="pane-transfer" class="d-none"><img src="img/bkt.png" class="pay-banner" alt="โอนผ่านธนาคาร" data-f="1"></div>
+  <div id="pane-credit" class="d-none"><img src="img/qr.jpg" class="pay-banner" alt="Credit Card" data-f="1"></div>
+  <div id="pane-truemoney" class="d-none"><img src="img/tmnqr.jpg" class="pay-banner" alt="TrueMoney" data-f="1"></div>
+ </div>
+ <div class="d-flex justify-content-between align-items-baseline mt-3"><span>ยอดชำระ</span><b class="price fs-2" id="total1">0.00</b></div>
+ <div class="input-group mt-3"><span class="input-group-text" style="background:#0f0e0e;color:var(--text);border-color:#000">แนบสลิป</span><input type="file" class="form-control" id="slip" accept="image/*"></div>
+ <button class="btn btn-brass w-100 mt-3" onclick="confirmSlip()">ยืนยันการชำระเงิน</button>
+</div></div></div>
 
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+<!-- ใบเสร็จ (เปิดหลังบันทึกออเดอร์สำเร็จ) -->
+<div class="modal fade receipt-modal" id="receiptModal" tabindex="-1" aria-labelledby="receiptTitle"><div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"><div class="modal-content plate">
+ <div class="modal-header"><div><h2 id="receiptTitle" class="modal-title h5 mb-1">คำสั่งซื้อสำเร็จ</h2><p id="receiptStatus" class="mb-0 small">กำลังเตรียมใบเสร็จ...</p></div><button class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="ปิดใบเสร็จ"></button></div>
+ <div class="modal-body"><div id="print-area" class="receipt-area"><div id="headrecieve"></div>
+  <table class="receipt-table"><thead><tr><th class="receipt-index">ลำดับ</th><th>รายการ</th><th class="receipt-quantity">จำนวน</th><th class="receipt-price">ราคา</th></tr></thead><tbody id="bodyrecieve"></tbody></table>
+  <div class="receipt-summary"><div id="recieveBahtText" class="receipt-baht-text"></div>
+   <div class="receipt-totals"><div><span>ยอดชำระ</span><span id="recieveAmount">0.00</span></div><div><span>ส่วนลด</span><span id="recieveDiscount">0.00</span></div><div class="receipt-net"><span>ยอดชำระสุทธิ</span><span id="receiptNetAmount">0.00</span></div></div></div>
+  <div class="receipt-footer"><div>หากต้องการสอบถามติดต่อ LINE : @menzshops</div><div>เปิดรับออเดอร์ทุกวันเวลา 08.00 - 22.00 น.</div></div></div></div>
+ <div class="modal-footer"><button id="downloadReceiptBtn" class="btn btn-brass" onclick="downloadReceiptPdf()">ดาวน์โหลด PDF</button><button class="btn btn-wine" onclick="window.print()">พิมพ์ใบเสร็จ</button><button class="btn btn-wine" data-bs-dismiss="modal">ปิดและกลับหน้าแรก</button></div>
+</div></div></div>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<div id="waiting" class="modal-waiting" style="display:none"><div class="plate p-4 text-center"><div class="spinner-border" style="color:var(--accent)" role="status"></div><div class="mt-3">กำลังทำรายการ...<br>อย่าปิดหรือรีเฟรชหน้านี้จนกว่าจะทำรายการเสร็จสิ้น</div></div></div>
 
-<link rel="stylesheet" href="checkout.css">
-
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
+<div id="foot"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-
-</head>
-
-<body>
-
-<div class="checkout-wrapper">
-
-<div class="container py-4">
-
-<div class="checkout-header">
-
-<img src="img/logo.png" class="checkout-logo">
-
-<h1>แบบฟอร์มคำสั่งซื้อ</h1>
-
-<p>
-กรุณาชำระเงินก่อนกดยืนยันคำสั่งซื้อ
-<br>
-ไม่มีบริการเก็บเงินปลายทาง
-</p>
-
-</div>
-
-<div class="row g-4">
-
-<!-- SUMMARY -->
-
-<div class="col-lg-4">
-
-<div class="card checkout-card sticky-summary">
-
-<div class="card-header">
-
-<h5 class="mb-0">
-<i class="bi bi-cart3"></i>
-สรุปรายการสินค้า
-</h5>
-
-</div>
-
-<div class="card-body">
-
-<div class="mb-3">
-
-<span class="text-muted">
-เลขคำสั่งซื้อ
-</span>
-
-<div id="ordernumber" class="fw-bold fs-5"></div>
-
-</div>
-
-<ul id="summaryCart" class="list-group list-group-flush">
-
-</ul>
-
-<hr>
-
-<div class="d-flex justify-content-between">
-
-<span>ยอดชำระทั้งหมด</span>
-
-<strong id="amount">0.00</strong>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<!-- FORM -->
-
-<div class="col-lg-8">
-
-<div class="card checkout-card">
-
-<div class="card-body">
-
-<!-- STEP 1 -->
-
-<div id="box1" class="section-title">
-
-<i class="bi bi-person-fill"></i>
-ข้อมูลผู้รับ
-
-</div>
-
-<div id="addresscheck">
-
-<div class="row g-3">
-
-<div class="col-md-6">
-<label class="form-label">ชื่อ</label>
-<input type="text" id="firstName" class="form-control" required>
-<div class="invalid-feedback">กรุณากรอกชื่อ</div>
-</div>
-
-<div class="col-md-6">
-<label class="form-label">นามสกุล</label>
-<input type="text" id="lastName" class="form-control" required>
-<div class="invalid-feedback">กรุณากรอกนามสกุล</div>
-</div>
-
-<!-- EMAIL (แทนที่ส่วนช่องทางติดต่อกลับเดิม) -->
-<div class="col-12">
-<label class="form-label">อีเมล</label>
-<input type="email" id="email" class="form-control" placeholder="example@email.com" required>
-<div class="invalid-feedback">กรุณากรอกอีเมลให้ถูกต้อง</div>
-<!-- เก็บไว้เพื่อความเข้ากันได้กับข้อความแจ้งเตือน/บันทึกข้อมูล -->
-<span id="sentback" class="d-none">Email</span>
-</div>
-
-<div class="col-12">
-<label class="form-label">ที่อยู่</label>
-<input type="text" id="address" class="form-control" required>
-<div class="invalid-feedback">กรุณากรอกที่อยู่</div>
-</div>
-
-<div class="col-md-4">
-<label class="form-label">จังหวัด</label>
-<select id="province" class="form-select" required>
-<option value="" selected disabled>กำลังโหลด...</option>
-</select>
-<div class="invalid-feedback">กรุณาเลือกจังหวัด</div>
-</div>
-
-<div class="col-md-4">
-<label class="form-label">รหัสไปรษณีย์</label>
-<input type="text" id="zipcode" class="form-control" inputmode="numeric" maxlength="5" required>
-<div class="invalid-feedback">กรุณากรอกรหัสไปรษณีย์ 5 หลัก</div>
-</div>
-
-<div class="col-md-4">
-<label class="form-label">โทรศัพท์</label>
-<input type="tel" id="tel" class="form-control" inputmode="numeric" maxlength="10" required>
-<div class="invalid-feedback">กรุณากรอกเบอร์โทร 9-10 หลัก</div>
-</div>
-
-</div>
-
-<div class="mt-4">
-
-<button
-id="block1"
-onclick="openDetail1()"
-class="btn btn-theme w-100">
-
-ทำรายการต่อ
-
-</button>
-
-</div>
-
-</div>
-
-<!-- SHIPPING -->
-
-<div id="box3"
-class="section-title mt-5">
-
-<i class="bi bi-truck"></i>
-เลือกขนส่ง
-
-</div>
-
-<div id="detail3">
-
-<div class="shipping-card">
-
-<div class="form-check">
-
-<input
-class="form-check-input"
-type="checkbox"
-id="check">
-
-<label class="form-check-label">
-
-<strong>
-Flash Express
-</strong>
-
-<div class="shipping-detail">
-
-กรุงเทพฯ และปริมณฑล 1-2 วัน<br>
-ต่างจังหวัด 2-3 วัน<br>
-พื้นที่ห่างไกล 3-5 วัน<br>
-ฟรีค่าจัดส่ง (บางพื้นที่อาจมีค่าบริการเพิ่ม)
-
-</div>
-
-</label>
-
-</div>
-
-</div>
-
-<div id="block2"
-class="action-row">
-
-<button
-onclick="openDetail2()"
-class="btn btn-outline-secondary">
-
-ย้อนกลับ
-
-</button>
-
-<button
-onclick="openDetail3()"
-class="btn btn-theme">
-
-ดำเนินการต่อ
-
-</button>
-
-</div>
-
-</div>
-
-<!-- PAYMENT -->
-
-<div id="box2"
-class="section-title mt-5">
-
-<i class="bi bi-credit-card-fill"></i>
-ชำระเงิน
-
-</div>
-
-<div id="detail2">
-
-<div class="row g-3">
-
-<div class="col-md-6">
-
-<div class="payment-card">
-
-<input
-class="form-check-input"
-type="checkbox"
-id="checkboxqr"
-onchange="handleCheckboxChange(this)">
-
-<img
-class="payment-logo"
-src="img/promptpay.png">
-
-<span>PromptPay QR</span>
-
-</div>
-
-</div>
-
-<div class="col-md-6">
-
-<div class="payment-card">
-
-<input
-class="form-check-input"
-type="checkbox"
-id="checkboxtransfer"
-onchange="handleCheckboxChange(this)">
-
-<img
-class="payment-logo"
-src="img/banktransfer.png">
-
-<span>โอนผ่านธนาคาร</span>
-
-</div>
-
-</div>
-
-<div class="col-md-6">
-
-<div class="payment-card">
-
-<input
-class="form-check-input"
-type="checkbox"
-id="checkboxcredit"
-onchange="handleCheckboxChange(this)">
-
-<img
-class="payment-logo"
-src="img/qrcredit.png">
-
-<span>Credit Card</span>
-
-</div>
-
-</div>
-
-<div class="col-md-6">
-
-<div class="payment-card">
-
-<input
-class="form-check-input"
-type="checkbox"
-id="checkboxtruemoney"
-onchange="handleCheckboxChange(this)">
-
-<img
-class="payment-logo"
-src="img/tmn.png">
-
-<span>TrueMoney Wallet</span>
-
-</div>
-
-</div>
-
-</div>
-
-<span
-id="paytype"
-class="d-none">
-</span>
-
-<div class="mt-4">
-
-<button
-id="block4"
-onclick="openChoice()"
-class="btn btn-theme btn-lg w-100">
-
-ชำระเงิน
-
-</button>
-
-</div>
-
-<div id="block3"
-class="action-row mt-4">
-
-<button
-onclick="openDetail1()"
-class="btn btn-outline-secondary">
-
-ย้อนกลับ
-
-</button>
-
-<button
-class="btn btn-secondary"
-disabled>
-
-ถัดไป
-
-</button>
-
-</div>
-
-</div>
-
-<hr class="my-5">
-
-<button
-id="completebtn"
-onclick="sendAll(event)"
-class="btn  btn-lg w-100"
-style="background-color: #e65100;"
-disabled>
-
-ยืนยันคำสั่งซื้อ
-
-</button>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-</div>
-<!-- QR PAYMENT MODAL -->
-
-<div id="qrpayment"
-class="modal fade show"
-style="display:none;">
-
-<div class="modal-dialog modal-dialog-centered">
-
-<div class="modal-content payment-modal">
-
-<div class="modal-header">
-
-<h5 class="modal-title">
-
-ชำระเงิน
-
-</h5>
-
-<button
-type="button"
-class="btn-close"
-onclick="closeQr1()">
-</button>
-
-</div>
-
-<div class="modal-body">
-
-<!-- PromptPay -->
-
-<div id="qrpay"
-style="display:none;">
-
-<div class="text-center">
-
-<img
-src="https://img2.pic.in.th/pic/22145.png"
-class="payment-banner">
-
-</div>
-
-<div class="text-center mt-3">
-
-<img
-id="qrImage"
-class="img-fluid rounded shadow-sm">
-
-</div>
-
-</div>
-
-<!-- Transfer -->
-
-<div id="banktransfer"
-style="display:none;">
-
-<div class="text-center">
-
-<img
-src="img/bkt.png"
-class="payment-banner">
-
-</div>
-
-</div>
-
-<!-- Credit -->
-
-<div id="qrcredit"
-style="display:none;">
-
-<div class="text-center">
-
-<img
-src="img/qr.jpg"
-class="payment-banner">
-
-</div>
-
-</div>
-
-<!-- TrueMoney -->
-
-<div id="truemoney"
-style="display:none;">
-
-<div class="text-center">
-
-<img
-src="img/tmnqr.jpg"
-class="payment-banner">
-
-</div>
-
-</div>
-
-<div class="payment-total-row">
-
-<span class="payment-total-label">ยอดชำระ</span>
-
-<span
-id="total1"
-class="payment-total">
-0.00
-</span>
-
-</div>
-
-<div class="input-group mt-4">
-
-<span class="input-group-text">
-
-แนบสลิป
-
-</span>
-
-<input
-type="file"
-class="form-control"
-id="inputGroupFile01"
-accept="image/*">
-
-</div>
-
-<button
-class="btn btn-success btn-lg w-100 mt-4"
-id="orderButton"
-onclick="closeQr11()">
-
-ยืนยันการชำระเงิน
-
-</button>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<!-- RECEIPT MODAL: opened after the order has been saved -->
-<div id="receiptModal" class="modal fade receipt-modal" tabindex="-1" aria-labelledby="receiptModalTitle" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header">
-                <div>
-                    <h2 id="receiptModalTitle" class="modal-title h5 mb-1">คำสั่งซื้อสำเร็จ</h2>
-                    <p id="receiptStatus" class="mb-0 text-muted">กำลังเตรียมใบเสร็จ...</p>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิดใบเสร็จ"></button>
-            </div>
-            <div class="modal-body">
-                <div id="print-area" class="receipt-area">
-                    <div id="headrecieve"></div>
-
-                    <table id="tablerevieve" class="receipt-table">
-                        <thead>
-                            <tr>
-                                <th class="receipt-index">ลำดับ</th>
-                                <th>รายการ</th>
-                                <th class="receipt-quantity">จำนวน</th>
-                                <th class="receipt-price">ราคา</th>
-                            </tr>
-                        </thead>
-                        <tbody id="bodyrecieve"></tbody>
-                    </table>
-
-                    <div class="receipt-summary">
-                        <div id="recieveBahtText" class="receipt-baht-text"></div>
-                        <div class="receipt-totals">
-                            <div><span>ยอดชำระ</span><span id="recieveAmount">0.00</span></div>
-                            <div><span>ส่วนลด</span><span id="recieveDiscount">0.00</span></div>
-                            <div class="receipt-net"><span>ยอดชำระสุทธิ</span><span id="receiptNetAmount">0.00</span></div>
-                        </div>
-                    </div>
-
-                    <div class="receipt-footer">
-                        <div>หากต้องการสอบถามติดต่อ LINE : @menzshops</div>
-                        <div>เปิดรับออเดอร์ทุกวันเวลา 08.00 - 22.00 น.</div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button id="downloadReceiptBtn" class="btn btn-theme" type="button" onclick="downloadReceiptPdf()">
-                    <i class="bi bi-download"></i> ดาวน์โหลด PDF
-                </button>
-                <button type="button" class="btn btn-outline-secondary" onclick="printReceipt()">
-                    <i class="bi bi-printer"></i> พิมพ์ใบเสร็จ
-                </button>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ปิดและกลับหน้าแรก</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- WAITING -->
-
-<div
-id="waiting"
-class="modal-waiting"
-style="display:none;">
-
-<div class="spinner-box">
-
-<div
-class="spinner-border text-warning"
-role="status">
-
-</div>
-
-<div class="mt-3">
-
-กำลังทำรายการ...<br>
-อย่่าปิดหรือรีเฟรชหน้านี้จนกว่าจะทำรายการเสร็จสิ้น
-
-
-</div>
-
-</div>
-
-</div>
-
-<footer class="footer-area">
-
-<div class="container">
-
-<div class="footer-brand">
-
-MENZSHOPS
-
-</div>
-
-<div class="footer-copy">
-
-© 2026 MENZSHOPS
-
-</div>
-
-</div>
-
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
-
-<!-- สร้าง QR Code ฝั่ง client (ใช้สร้าง PromptPay QR แบบทันที ไม่ต้องเรียก API ภายนอก) -->
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
-
-<script src="checkout.js"></script>
-
-</body>
-</html>
+<script src="js/main.js"></script>
+<script src="js/checkout.js"></script></body></html>
