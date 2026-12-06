@@ -922,20 +922,6 @@ button:hover {
     }
 
     function startShipment() {
-      const customerName = (document.getElementById('m_customer')?.innerText || '').trim();
-      const tel = (document.getElementById('m_tel')?.innerText || '').trim();
-      const address = (document.getElementById('m_address')?.innerText || '').trim();
-      const addressText = `${customerName}\n${tel}\n${address}`;
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(addressText).catch(err => {
-          console.error('คัดลอกที่อยู่ไม่สำเร็จ:', err);
-          alert('คัดลอกที่อยู่ไม่สำเร็จ กรุณาคัดลอกที่อยู่ด้วยตนเอง');
-        });
-      } else {
-        alert('เบราว์เซอร์นี้ไม่รองรับการคัดลอกที่อยู่ กรุณาคัดลอกที่อยู่ด้วยตนเอง');
-      }
-
       // ปิด modal รายละเอียด แล้วเปิด modal ใส่เลขพัสดุ
       const orderEl = document.getElementById('orderModal');
       const showTrack = () => {
@@ -1126,6 +1112,21 @@ function confirmShipment() {
     // ส่งอีเมลไม่สำเร็จจะไม่ขวางการเปลี่ยนสถานะ
     function confirmOrder() {
       if (!currentOrder) return;
+
+      const customerName = (document.getElementById('m_customer')?.innerText || '').trim();
+      const tel = (document.getElementById('m_tel')?.innerText || '').trim();
+      const address = (document.getElementById('m_address')?.innerText || '').trim();
+      const addressText = `${customerName}\n${tel}\n${address}`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(addressText).catch(err => {
+          console.error('คัดลอกที่อยู่ไม่สำเร็จ:', err);
+          alert('คัดลอกที่อยู่ไม่สำเร็จ กรุณาคัดลอกที่อยู่ด้วยตนเอง');
+        });
+      } else {
+        alert('เบราว์เซอร์นี้ไม่รองรับการคัดลอกที่อยู่ กรุณาคัดลอกที่อยู่ด้วยตนเอง');
+      }
+
       const email = getOrderEmail(currentOrder);
 
       if (!email || EMAIL_URL.indexOf("YOUR_") === 0) {
