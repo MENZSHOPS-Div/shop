@@ -21,9 +21,9 @@ const SHIP = {
   address:'ลุมพินี พาร์ค รัตนาธิเบศร์-งามวงศ์วาน ต.บางกระสอ อ.เมืองนนทบุรี จ.นนทบุรี 11000',   // ที่อยู่ร้าน/จุดรับสินค้า
   tileUrl:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',   // แหล่งภาพแผนที่ (เปลี่ยนเป็นผู้ให้บริการอื่นได้ เช่น MapTiler/Stadia ที่มี key)
   tileAttr:'© OpenStreetMap contributors',
-  autoGeocode:true,                   // true = ค้นพิกัดจากที่อยู่อัตโนมัติ (OpenStreetMap) แล้วจำไว้ในเบราว์เซอร์
+  autoGeocode:false,                  // false = ใช้พิกัดตายตัวด้านล่าง (แม่นที่สุด ไม่พึ่งบริการภายนอก) / true = ค้นจากที่อยู่อัตโนมัติ
   geoQueries:['ลุมพินี พาร์ค รัตนาธิเบศร์-งามวงศ์วาน นนทบุรี','Lumpini Park Rattanathibet Ngamwongwan Nonthaburi'],
-  origin:{lat:13.8610,lng:100.5150},  // พิกัดสำรอง (โดยประมาณ แถว ต.บางกระสอ) ใช้เมื่อค้นอัตโนมัติไม่ได้ — ใส่พิกัดจริงได้
+  origin:{lat:13.863849244862134,lng:100.50279656765136},  // พิกัดจุดต้นทาง (ลุมพินี พาร์ค รัตนาธิเบศร์-งามวงศ์วาน)
   baseKm:5, baseFee:50,               // ไม่เกิน 5 กม. = 50 บาท
   perKm:10,                           // เกินนั้นคิดเพิ่มกม.ละ 10 บาท (ปัดขึ้น)
   maxKm:40,                           // เกิน 40 กม. ไม่รับ Delivery
@@ -112,7 +112,7 @@ function initMap(){
 function setPin(lat,lng){
   if(!marker){marker=L.marker([lat,lng],{draggable:true}).addTo(map);marker.on('dragend',()=>{const q=marker.getLatLng();setPin(q.lat,q.lng)})}
   else marker.setLatLng([lat,lng]);
-  ship.lat=lat;ship.lng=lng;calcDelivery();
+  ship.lat=lat;ship.lng=lng;calcDelivery();reverseAddr();
 }
 function useMyLocation(){
   if(!navigator.geolocation){toast('อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง');return}
@@ -120,6 +120,63 @@ function useMyLocation(){
     pos=>{map.setView([pos.coords.latitude,pos.coords.longitude],16);setPin(pos.coords.latitude,pos.coords.longitude)},
     ()=>toast('อ่านตำแหน่งไม่ได้ กรุณาอนุญาตการเข้าถึงตำแหน่ง หรือแตะบนแผนที่เพื่อปักหมุด'),
     {enableHighAccuracy:true,timeout:10000});
+}
+/* ---- ค้นหาสถานที่ (แบบแอป delivery): พิมพ์ -> รายการแนะนำ -> เลือกแล้วปักหมุด ----
+   ใช้ Photon (komoot) ที่รองรับการพิมพ์ค้นหาทันที จำกัดพื้นที่กรุงเทพฯ/ปริมณฑล ถ้าไม่พบใช้ Nominatim สำรองเมื่อกด Enter */
+let placeItems=[], searchSeq=0, searchTimer=null, revTimer=null;
+async function photonSearch(q){
+  const r=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lat=${SHIP.origin.lat}&lon=${SHIP.origin.lng}&bbox=99.95,13.4,101.1,14.4`);
+  const d=await r.json();
+  return (d.features||[]).map(f=>{
+    const p=f.properties||{}, [lng,lat]=f.geometry.coordinates;
+    const title=p.name||[p.housenumber,p.street].filter(Boolean).join(' ')||p.district||p.city||'';
+    const sub=[p.name&&p.street?p.street:'',p.district||p.locality,p.city,p.state].filter(Boolean).join(' · ');
+    return {title,sub,lat,lng};
+  }).filter(x=>x.title);
+}
+async function nominatimSearch(q){
+  const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=th&accept-language=th&viewbox=99.95,14.4,101.1,13.4&bounded=1&q=${encodeURIComponent(q)}`);
+  return (await r.json()).map(x=>{const [t,...rest]=x.display_name.split(', ');return {title:t,sub:rest.slice(0,3).join(' · '),lat:+x.lat,lng:+x.lon}});
+}
+async function searchPlaces(q,deep){
+  const seq=++searchSeq; let items=[];
+  try{items=await photonSearch(q)}catch(e){console.warn('Photon ใช้ไม่ได้:',e)}
+  if(!items.length&&deep){try{items=await nominatimSearch(q)}catch(e){console.warn('Nominatim ใช้ไม่ได้:',e)}}
+  if(seq!==searchSeq) return;               // ผลเก่าที่ตอบช้ากว่าคำใหม่ -> ทิ้ง
+  placeItems=items;
+  const box=$i('placeList');
+  box.innerHTML=items.length
+    ?items.map((it,i)=>`<div class="place-item" role="option" data-i="${i}">${esc(it.title)}<small>${esc(it.sub)}</small></div>`).join('')
+    :'<div class="place-empty">ไม่พบสถานที่ ลองพิมพ์คำอื่น หรือแตะบนแผนที่เพื่อปักหมุดเอง</div>';
+  box.classList.remove('d-none');
+}
+function choosePlace(it){
+  $i('placeSearch').value=it.title; $i('placeList').classList.add('d-none');
+  initMap(); map.setView([it.lat,it.lng],17); setPin(it.lat,it.lng);
+}
+function reverseAddr(){   // ที่อยู่โดยประมาณของหมุด (แสดงให้ลูกค้าตรวจ และแนบไปกับออเดอร์)
+  clearTimeout(revTimer); ship.addr=''; $i('pinAddr').textContent='';
+  revTimer=setTimeout(async()=>{
+    try{
+      const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=th&lat=${ship.lat}&lon=${ship.lng}`);
+      const d=await r.json();
+      if(d&&d.display_name){ship.addr=d.display_name;$i('pinAddr').textContent='📍 '+d.display_name}
+    }catch(e){}
+  },800);
+}
+function initPlaceSearch(){
+  const inp=$i('placeSearch'), box=$i('placeList');
+  inp.addEventListener('input',()=>{
+    clearTimeout(searchTimer); const q=inp.value.trim();
+    if(q.length<2){box.classList.add('d-none');return}
+    searchTimer=setTimeout(()=>searchPlaces(q,false),400);   // รอผู้ใช้หยุดพิมพ์ ลดจำนวนคำขอ
+  });
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault();const q=inp.value.trim();if(q.length>=2){clearTimeout(searchTimer);searchPlaces(q,true)}}
+    if(e.key==='Escape') box.classList.add('d-none');
+  });
+  box.addEventListener('click',e=>{const it=e.target.closest('.place-item');if(it)choosePlace(placeItems[+it.dataset.i])});
+  document.addEventListener('click',e=>{if(!e.target.closest('#placeSearch,#placeList'))box.classList.add('d-none')});
 }
 function onShipChange(){
   ship.type=document.querySelector('input[name=ship]:checked').value;
@@ -148,6 +205,7 @@ function initCheckoutPage(){
   $i('feeRule').textContent=`ค่าส่งเริ่มต้น ${SHIP.baseFee} บาท (ไม่เกิน ${SHIP.baseKm} กม.) เกินนั้นเพิ่มกม.ละ ${SHIP.perKm} บาท`+(SHIP.freeOver?` · ซื้อครบ ${SHIP.freeOver} บาท ส่งฟรี`:'');
   document.querySelectorAll('input[name=ship]').forEach(r=>r.addEventListener('change',onShipChange));
   $i('province').addEventListener('change',updateShipOptions);
+  initPlaceSearch();
   loadSwal();
   if(location.protocol==='file:'){   // เปิดจากไฟล์ในเครื่อง origin = null -> เซิร์ฟเวอร์ LINE/Sheet จะบล็อกด้วย CORS
     console.warn('เปิดหน้านี้ผ่าน file:// — API ของ LINE/Google Sheet จะถูกบล็อกด้วย CORS ให้เปิดผ่านเว็บเซิร์ฟเวอร์หรือโดเมนจริง');
@@ -186,7 +244,7 @@ function resetShip(){
   ship={type:'flash',lat:null,lng:null,km:0,fee:0};
   document.querySelector('input[name=ship][value=flash]').checked=true;
   if(marker){marker.remove();marker=null}
-  $i('distInfo').textContent=''; onShipChange();
+  $i('distInfo').textContent=''; $i('pinAddr').textContent=''; $i('placeSearch').value=''; $i('placeList').classList.add('d-none'); onShipChange();
 }
 function resetForm(){
   resetShip();
@@ -267,7 +325,7 @@ async function openQrcode(){
 }
 
 /* ---- ยืนยันคำสั่งซื้อ: LINE (จำเป็น) -> Google Sheet -> ใบเสร็จ ---- */
-const customerData=()=>({orderNumber:$i('ordernumber').textContent,name:$i('firstName').value,lastname:$i('lastName').value,address:$i('address').value,province:$i('province').value,zipcode:$i('zipcode').value,tel:$i('tel').value,email:$i('email').value,detail:'Email',shipping:ship.type==='delivery'?'Delivery':'Flash Express',shippingFee:shipFee(),distanceKm:ship.type==='delivery'?ship.km:'',lat:ship.lat??'',lng:ship.lng??'',mapUrl:mapUrl(),total:cartTotal(),cart:getCart()});
+const customerData=()=>({orderNumber:$i('ordernumber').textContent,name:$i('firstName').value,lastname:$i('lastName').value,address:$i('address').value,province:$i('province').value,zipcode:$i('zipcode').value,tel:$i('tel').value,email:$i('email').value,detail:'Email',shipping:ship.type==='delivery'?'Delivery':'Flash Express',shippingFee:shipFee(),distanceKm:ship.type==='delivery'?ship.km:'',lat:ship.lat??'',lng:ship.lng??'',mapUrl:mapUrl(),pinAddress:ship.addr||'',total:cartTotal(),cart:getCart()});
 async function postJson(url,body){
   const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok) throw new Error(url+' '+r.status);
@@ -276,7 +334,7 @@ async function sendLineMessage(){
   const d=customerData();
   let m=`📦 ออเดอร์ใหม่\n\nเลขคำสั่งซื้อ : ${d.orderNumber}\nผู้รับ : ${d.name} ${d.lastname}\nโทร : ${d.tel}\nอีเมล : ${d.email}\nที่อยู่ : ${d.address} ${d.province} ${d.zipcode}\n\nรายการสินค้า\n`;
   d.cart.forEach((it,i)=>{m+=`${i+1}. ${it.name} x ${it.count}\n`});
-  m+=`\nขนส่ง : ${d.shipping}`+(ship.type==='delivery'?` (${ship.km} กม.) ค่าส่ง ${money(shipFee())} บาท\n📍 ${d.mapUrl}`:' (ฟรี)');
+  m+=`\nขนส่ง : ${d.shipping}`+(ship.type==='delivery'?` (${ship.km} กม.) ค่าส่ง ${money(shipFee())} บาท\n📍 ${d.mapUrl}`+(ship.addr?`\nที่อยู่หมุด : ${ship.addr}`:''):' (ฟรี)');
   m+=`\n\nยอดรวม : ${money(cartTotal())} บาท`;
   await postJson(CK.lineApi,{message:m});
 }
