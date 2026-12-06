@@ -573,6 +573,7 @@ button:hover {
 
 
 
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
 	<script>
 	  document.getElementById("loginbtn").addEventListener("click", function () {
       const username = document.getElementById("username").value.trim();
@@ -614,7 +615,7 @@ button:hover {
     const DELETE_URL = "https://script.google.com/macros/s/YOUR_DELETE_DEPLOY_ID/exec";
 
     // === URL ของ Apps Script ที่ใช้ส่งอีเมลยืนยันให้ลูกค้า (sendConfirmEmail.gs) — วาง URL /exec หลัง Deploy ===
-    const EMAIL_URL = "https://script.google.com/macros/s/AKfycbweonxuC5ShHTfZeRhXVWu-5qPnMfHNtNzR-FUvtFPP1PfV050P28l3U7jck1IcDj3taA/exec";
+    const EMAIL_URL = "https://script.google.com/macros/s/AKfycbwRTM615UdTYP1Y4qJkNJzrcOnNu7KqyXnbH5Uo4G-_HCbBsfDH2uwcquvtZkWfFA4_mg/exec";
 
     const NEW_STATUS = "ออเดอร์ใหม่";   // ค่า status ที่ถือว่าเป็นคำสั่งซื้อใหม่
 
@@ -794,15 +795,11 @@ function confirmShipment() {
   }
   errEl.style.display = 'none';
 
-  // ปิด modal เลขพัสดุ
-  const tInst = bootstrap.Modal.getInstance(document.getElementById('trackModal'));
-  if (tInst) tInst.hide();
-
   const email = getOrderEmail(currentOrder);   // อาจเป็นค่าว่าง (ไม่มีอีเมล) ก็ยังบันทึกเลขพัสดุลงชีต
 
   if (EMAIL_URL.indexOf('YOUR_') === 0) {
-    alert('ยังไม่ได้ตั้งค่า EMAIL_URL จึงไม่ได้บันทึกเลขพัสดุและไม่ได้ส่งอีเมล\nเลขพัสดุ: ' + tracking);
-    changeStatus('สำเร็จ');
+    errEl.textContent = 'ยังไม่ได้ตั้งค่า EMAIL_URL จึงไม่สามารถบันทึกเลขพัสดุได้';
+    errEl.style.display = 'block';
     return;
   }
 
@@ -816,22 +813,36 @@ function confirmShipment() {
     + '&t=' + Date.now();
 
   fetch(url)
-    .then(res => res.json())
+    .then(res => {
+      if (!res.ok) throw new Error('เซิร์ฟเวอร์ตอบกลับ HTTP ' + res.status);
+      return res.json();
+    })
     .then(r => {
-      const problems = [];
-      if (!r.sheetSaved) problems.push('บันทึกเลขพัสดุลงชีตไม่สำเร็จ');
-      if (!email) problems.push('ออเดอร์นี้ไม่มีอีเมลลูกค้า จึงไม่ได้ส่งอีเมล');
-      else if (!r.emailSent) problems.push('ส่งอีเมลหาลูกค้าไม่สำเร็จ');
-      if (problems.length) {
+      if (r.sheetSaved !== true) {
         console.error('shipping result:', r);
-        alert(problems.join('\n') + '\nเลขพัสดุ: ' + tracking + '\n(สถานะจะถูกเปลี่ยนตามปกติ)');
+        errEl.textContent = 'บันทึกเลขพัสดุลงชีตไม่สำเร็จ'
+          + (r.error ? ': ' + r.error : ' กรุณาตรวจสอบ SHEET_ID, SHEET_NAME และคอลัมน์เลขคำสั่งซื้อใน Apps Script');
+        errEl.style.display = 'block';
+        showLoading(false);
+        return;
       }
+
+      if (!email) alert('บันทึกเลขพัสดุแล้ว แต่ออเดอร์นี้ไม่มีอีเมลลูกค้า จึงไม่ได้ส่งอีเมล');
+      else if (!r.emailSent) {
+        console.error('shipping result:', r);
+        alert('บันทึกเลขพัสดุแล้ว แต่ส่งอีเมลหาลูกค้าไม่สำเร็จ');
+      }
+
+      const tInst = bootstrap.Modal.getInstance(document.getElementById('trackModal'));
+      if (tInst) tInst.hide();
+      changeStatus('สำเร็จ');
     })
     .catch(err => {
       console.error('เรียกสคริปต์ไม่สำเร็จ:', err);
-      alert('บันทึกเลขพัสดุ/ส่งอีเมลไม่สำเร็จ (สถานะจะถูกเปลี่ยนตามปกติ)\nเลขพัสดุ: ' + tracking);
-    })
-    .finally(() => changeStatus('สำเร็จ'));
+      errEl.textContent = 'บันทึกเลขพัสดุไม่สำเร็จ: ' + err.message;
+      errEl.style.display = 'block';
+      showLoading(false);
+    });
 }
 
     function renderTable() {
