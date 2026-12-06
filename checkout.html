@@ -11,6 +11,11 @@
 .ship-opt{cursor:pointer}
 .ship-opt:has(input:checked){border:2px solid var(--accent)!important;box-shadow:0 0 14px var(--glow)}
 .ship-opt.disabled{opacity:.55;cursor:not-allowed}
+.place-list{position:absolute;z-index:1100;left:0;right:0;top:100%;margin-top:4px;background:#fff;color:#2b1d14;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.35);max-height:260px;overflow:auto}
+.place-item{padding:.6rem .9rem;cursor:pointer;border-bottom:1px solid #eee;font-size:.92rem;line-height:1.4}
+.place-item:last-child{border-bottom:0}.place-item:hover{background:#fdf5e7}
+.place-item small{display:block;color:#6b5d4d}
+.place-empty{padding:.7rem .9rem;font-size:.9rem;color:#6b5d4d}
 </style></head>
 <body class="page-checkout"><div id="nav"></div>
 <main class="section" style="padding-top:7rem"><div class="container">
@@ -41,8 +46,9 @@
     <label class="ship-card ship-opt d-block" id="deliveryOpt"><input class="form-check-input me-2" type="radio" name="ship" value="delivery"><b>Delivery</b> <span class="small">(เฉพาะกรุงเทพฯ และปริมณฑล)</span>
      <div class="small mt-2">ปักหมุดจุดจัดส่งบนแผนที่ ค่าส่งคิดตามระยะทางจากร้าน</div><div class="small mt-1" id="feeRule"></div><div class="small mt-1 fw-semibold" id="deliveryNote"></div></label>
     <div id="mapBox" class="d-none mt-3">
+     <div class="position-relative mb-2"><input id="placeSearch" class="form-control" type="search" placeholder="ค้นหาสถานที่ เช่น ชื่อหมู่บ้าน คอนโด ถนน แล้วเลือกจากรายการ" autocomplete="off" aria-label="ค้นหาสถานที่จัดส่ง"><div id="placeList" class="place-list d-none" role="listbox"></div></div>
      <div class="d-flex flex-wrap gap-2 align-items-center mb-2"><button type="button" class="btn btn-wine" onclick="useMyLocation()">ใช้ตำแหน่งปัจจุบัน</button><small>แตะแผนที่หรือลากหมุดเพื่อเลือกจุดจัดส่ง</small></div>
-     <div id="map"></div><div id="distInfo" class="mt-2 fw-semibold"></div></div>
+     <div id="map"></div><div id="distInfo" class="mt-2 fw-semibold"></div><div id="pinAddr" class="small mt-1"></div></div>
     <div class="d-flex gap-2 mt-4"><button class="btn btn-wine" data-go="1">ย้อนกลับ</button><button class="btn btn-brass flex-grow-1" data-go="3">ดำเนินการต่อ</button></div></section>
 
    <section data-step="3" class="d-none"><h2 class="h5 mb-3">ชำระเงิน</h2><div class="row g-3">
