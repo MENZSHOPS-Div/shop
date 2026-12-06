@@ -10,6 +10,7 @@ const CK = {
   qrApi:'https://kbank-api-proxy.vercel.app/generate-qr',
   promptPayId:'0654982592'   // เบอร์/เลขบัตร/e-Wallet ของร้าน ใช้สร้าง QR สำรองในเครื่อง
 };
+const ADMIN_LINE_URL = 'https://lin.ee/8hjkaqt';   // ลิงก์ LINE Admin
 const $i = id => document.getElementById(id);
 const money = n => Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 let step = 1, receiptUrl = null;
@@ -20,7 +21,31 @@ const cartTotal = () => getCart().reduce((s,i)=>s+i.price*i.count,0);
 const showLoading = () => $i('waiting').style.display='flex';
 const hideLoading = () => $i('waiting').style.display='none';
 
+/* ---- SweetAlert2: โหลดเองจาก CDN ไม่ต้องแก้ checkout.html (โหลดล่วงหน้าเพื่อให้ป๊อปอัปขึ้นทันที) ---- */
+function loadSwal(){
+  if(window.Swal) return Promise.resolve(true);
+  return new Promise(res=>{
+    const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/sweetalert2@11';
+    s.onload=()=>res(true); s.onerror=()=>res(false); document.head.appendChild(s);
+  });
+}
+// ส่ง LINE ไม่สำเร็จ -> ป๊อปอัปจริงจัง กด "ตกลง" แล้วปิดป๊อปอัปและพาไปที่ LINE Admin
+async function lineFailedPopup(){
+  hideLoading();
+  if(await loadSwal()){
+    await Swal.fire({icon:'error',title:'การยืนยันออเดอร์ขัดข้อง',text:'กรุณาติดต่อ Admin',confirmButtonText:'ตกลง',confirmButtonColor:'#FF5A1F',allowOutsideClick:false,allowEscapeKey:false});
+  }else{
+    alert('การยืนยันออเดอร์ขัดข้อง กรุณาติดต่อ Admin');   // โหลด SweetAlert2 ไม่ได้ -> ใช้ alert แทน
+  }
+  window.location.href=ADMIN_LINE_URL;
+}
+
 function initCheckoutPage(){
+  loadSwal();
+  if(location.protocol==='file:'){   // เปิดจากไฟล์ในเครื่อง origin = null -> เซิร์ฟเวอร์ LINE/Sheet จะบล็อกด้วย CORS
+    console.warn('เปิดหน้านี้ผ่าน file:// — API ของ LINE/Google Sheet จะถูกบล็อกด้วย CORS ให้เปิดผ่านเว็บเซิร์ฟเวอร์หรือโดเมนจริง');
+    toast('เปิดจากไฟล์ในเครื่อง (file://) ระบบ LINE/Sheet จะถูกบล็อก กรุณาเปิดผ่านเว็บเซิร์ฟเวอร์หรือโดเมนจริง');
+  }
   $i('ordernumber').textContent = Math.floor(10000000+Math.random()*90000000);
   loadProvince(); renderSummary();
   addEventListener('cartchange', renderSummary);   // แก้จำนวนในลิ้นชักแล้วสรุปรายการอัปเดตตาม
@@ -32,7 +57,7 @@ function initCheckoutPage(){
   });
   document.querySelectorAll('#firstName,#lastName,#email,#address,#zipcode,#tel,#province').forEach(el=>el.addEventListener('input',()=>el.classList.remove('is-invalid')));
   $i('receiptModal').addEventListener('hidden.bs.modal',()=>{   // ปิดใบเสร็จ -> ล้างตะกร้า กลับหน้าแรก
-    Cart.clear(); if(receiptUrl){URL.revokeObjectURL(receiptUrl);receiptUrl=null}
+    Cart.clear(); resetForm(); if(receiptUrl){URL.revokeObjectURL(receiptUrl);receiptUrl=null}
     location.replace('index.html');
   });
 }
@@ -47,6 +72,15 @@ function renderSummary(){
   const items=getCart();
   $i('summaryCart').innerHTML=items.length?items.map(i=>`<li class="d-flex justify-content-between py-2 border-bottom" style="border-color:#4a403b!important"><div><div>${esc(i.name)}</div><small>${money(i.price)} × ${i.count}</small></div><b>${money(i.price*i.count)}</b></li>`).join(''):'<li class="text-center py-3">ไม่มีสินค้าในตะกร้า</li>';
   $i('amount').textContent=money(cartTotal());
+}
+function resetForm(){
+  ['firstName','lastName','address','zipcode','tel','email'].forEach(id=>{$i(id).value=''});
+  $i('province').selectedIndex=0; $i('slip').value='';
+  document.querySelectorAll('input[name=pay]').forEach(r=>r.checked=false);
+  document.querySelectorAll('.is-invalid').forEach(e=>e.classList.remove('is-invalid'));
+  const b=$i('completebtn'); b.disabled=true; b.textContent='ยืนยันคำสั่งซื้อ (แนบสลิปก่อน)';
+  $i('ordernumber').textContent=Math.floor(10000000+Math.random()*90000000);
+  showStep(1);
 }
 function showStep(n){
   step=n;
@@ -90,6 +124,16 @@ function ppPayload(target,amount){
   if(amount)p+=ppField('54',Number(amount).toFixed(2));
   p+='6304';return p+ppCrc16(p);
 }
+async function localQr(text){
+  if(window.QRCodeLocal){   // วาดลง canvas แบบเดียวกับ renderQRtoDataURL ของระบบเก่า
+    const qr=QRCodeLocal.make(text,'M'), margin=4, total=qr.size+margin*2, scale=Math.max(1,Math.floor(300/total));
+    const cv=document.createElement('canvas'); cv.width=cv.height=scale*total;
+    const ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height); ctx.fillStyle='#000';
+    for(let r=0;r<qr.size;r++)for(let c=0;c<qr.size;c++)if(qr.modules[r][c])ctx.fillRect((c+margin)*scale,(r+margin)*scale,scale,scale);
+    return cv.toDataURL('image/png');
+  }
+  return QRCode.toDataURL(text,{width:300,margin:4,errorCorrectionLevel:'M'});
+}
 async function openQrcode(){
   const amount=cartTotal(), img=$i('qrImage'); if(!amount){toast('ไม่มีสินค้าในตะกร้า');return}
   img.removeAttribute('src');
@@ -99,7 +143,7 @@ async function openQrcode(){
     throw new Error(d&&d.RespMessage||'API error');
   }catch(err){
     console.warn('QR API ใช้ไม่ได้ ใช้ตัวสำรองในเครื่องแทน:',err);
-    try{img.src=await QRCode.toDataURL(ppPayload(CK.promptPayId,amount),{width:300,margin:4,errorCorrectionLevel:'M'})}
+    try{img.src=await localQr(ppPayload(CK.promptPayId,amount))}
     catch(e){console.error(e);toast('สร้าง QR ไม่สำเร็จ')}
   }
 }
@@ -124,12 +168,12 @@ async function sendAll(event){
   if(!selectedPay()){toast('กรุณาเลือกช่องทางชำระเงิน');return}
   showLoading();
   try{
-    try{await sendLineMessage()}catch(e){console.error(e);toast('แจ้งเตือน LINE ไม่สำเร็จ จึงยังไม่ได้บันทึกคำสั่งซื้อ กรุณาลองอีกครั้ง');return}
+    try{await sendLineMessage()}catch(e){console.error('ส่ง LINE ไม่สำเร็จ ออเดอร์ยังไม่ได้บันทึก:',e);await lineFailedPopup();return}
     await postJson(CK.sheetApi,customerData());
     $i('completebtn').disabled=true;
     try{await printLabel()}
     catch(e){console.error(e);$i('receiptStatus').textContent='บันทึกคำสั่งซื้อแล้ว แต่สร้าง PDF ไม่สำเร็จ คุณยังพิมพ์ใบเสร็จได้';bootstrap.Modal.getOrCreateInstance('#receiptModal').show()}
-  }catch(e){console.error(e);toast('เกิดข้อผิดพลาด กรุณาลองใหม่')}
+  }catch(e){console.error(e);alert('เกิดข้อผิดพลาด กรุณาลองใหม่')}
   finally{hideLoading()}
 }
 
@@ -158,6 +202,7 @@ function buildReceipt(){
 async function generateReceiptPdf(){
   const el=$i('print-area'), no=String($i('ordernumber').textContent).replace(/[^\w-]/g,'');
   if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+  const logo=el.querySelector('.receipt-logo'); if(logo&&logo.decode){try{await logo.decode()}catch(e){}}
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   el.classList.add('receipt-pdf-layout');
   let blob;
