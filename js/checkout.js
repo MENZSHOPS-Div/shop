@@ -16,52 +16,30 @@ const money = n => Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 let step = 1, receiptUrl = null;
 
 /* ---- ตะกร้า -> รูปแบบเดียวกับระบบเก่า {index,id,name,price,img,count} ---- */
+/* ---- ตั้งค่า Delivery (เฉพาะกรุงเทพฯ และปริมณฑล) — ปรับตัวเลขได้ที่นี่ ---- */
+const SHIP = {
+  address:'ลุมพินี พาร์ค รัตนาธิเบศร์-งามวงศ์วาน ต.บางกระสอ อ.เมืองนนทบุรี จ.นนทบุรี 11000',   // ที่อยู่ร้าน/จุดรับสินค้า
+  tileUrl:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',   // แหล่งภาพแผนที่ (เปลี่ยนเป็นผู้ให้บริการอื่นได้ เช่น MapTiler/Stadia ที่มี key)
+  tileAttr:'© OpenStreetMap contributors',
+  autoGeocode:true,                   // true = ค้นพิกัดจากที่อยู่อัตโนมัติ (OpenStreetMap) แล้วจำไว้ในเบราว์เซอร์
+  geoQueries:['ลุมพินี พาร์ค รัตนาธิเบศร์-งามวงศ์วาน นนทบุรี','Lumpini Park Rattanathibet Ngamwongwan Nonthaburi'],
+  origin:{lat:13.8610,lng:100.5150},  // พิกัดสำรอง (โดยประมาณ แถว ต.บางกระสอ) ใช้เมื่อค้นอัตโนมัติไม่ได้ — ใส่พิกัดจริงได้
+  baseKm:5, baseFee:50,               // ไม่เกิน 5 กม. = 50 บาท
+  perKm:10,                           // เกินนั้นคิดเพิ่มกม.ละ 10 บาท (ปัดขึ้น)
+  maxKm:40,                           // เกิน 40 กม. ไม่รับ Delivery
+  roadFactor:1.3,                     // ระยะเส้นตรง × 1.3 ≈ ระยะถนน
+  freeOver:0                          // >0 = ส่งฟรีเมื่อยอดสินค้าครบเท่านี้ (0 = ปิด)
+};
+const METRO=['กรุงเทพ','นนทบุรี','ปทุมธานี','สมุทรปราการ','นครปฐม','สมุทรสาคร'];
+const isMetro=p=>METRO.some(m=>(p||'').includes(m));
+let ship={type:'flash',lat:null,lng:null,km:0,fee:0}, map=null, marker=null, originMk=null;
 const getCart = () => Cart.items().map((i,k)=>{const p=find(i.id);return {index:k,id:p.id,name:p.name,price:p.price,img:p.img,count:i.qty}});
-const cartTotal = () => getCart().reduce((s,i)=>s+i.price*i.count,0);
+const subTotal = () => getCart().reduce((s,i)=>s+i.price*i.count,0);
+const shipFee = () => (ship.type==='delivery'&&ship.lat!=null&&ship.fee!=null)?ship.fee:0;
+const cartTotal = () => subTotal()+shipFee();     // ยอดชำระ = สินค้า + ค่าส่ง (ใช้กับ QR, LINE, ใบเสร็จ)
+const mapUrl = () => (ship.type==='delivery'&&ship.lat!=null)?`https://maps.google.com/?q=${ship.lat},${ship.lng}`:'';
 const showLoading = () => $i('waiting').style.display='flex';
 const hideLoading = () => $i('waiting').style.display='none';
-const MAX_SLIP_BYTES = 10 * 1024 * 1024;
-const ALLOWED_SLIP_TYPES = new Set(['image/jpeg','image/png']);
-
-function readFileAsDataUrl(file){
-  return new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onload=()=>resolve(reader.result);
-    reader.onerror=()=>reject(new Error('อ่านไฟล์สลิปไม่สำเร็จ'));
-    reader.readAsDataURL(file);
-  });
-}
-function makeSlipPreview(file){
-  return new Promise((resolve,reject)=>{
-    const objectUrl=URL.createObjectURL(file), image=new Image();
-    const cleanUp=()=>URL.revokeObjectURL(objectUrl);
-    image.onload=()=>{
-      const edge=600, scale=Math.min(1,edge/Math.max(image.naturalWidth,image.naturalHeight));
-      const canvas=document.createElement('canvas');
-      canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
-      canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
-      const context=canvas.getContext('2d');
-      if(!context){cleanUp();reject(new Error('เตรียมภาพตัวอย่างสลิปไม่สำเร็จ'));return}
-      context.fillStyle='#fff'; context.fillRect(0,0,canvas.width,canvas.height);
-      context.drawImage(image,0,0,canvas.width,canvas.height);
-      cleanUp();
-      try{resolve(canvas.toDataURL('image/jpeg',0.75))}
-      catch(error){reject(error)}
-    };
-    image.onerror=()=>{cleanUp();reject(new Error('เปิดรูปสลิปไม่สำเร็จ'))};
-    image.src=objectUrl;
-  });
-}
-async function buildSlipPayload(file){
-  if(!file) throw new Error('กรุณาแนบสลิปการชำระเงิน');
-  if(!ALLOWED_SLIP_TYPES.has(file.type)) throw new Error('รองรับรูปสลิปเฉพาะไฟล์ JPG หรือ PNG');
-  if(file.size>MAX_SLIP_BYTES) throw new Error('รูปสลิปต้องมีขนาดไม่เกิน 10 MB');
-  const [originalDataUrl,previewDataUrl]=await Promise.all([
-    readFileAsDataUrl(file),
-    makeSlipPreview(file),
-  ]);
-  return {originalDataUrl,previewDataUrl};
-}
 
 /* ---- SweetAlert2: โหลดเองจาก CDN ไม่ต้องแก้ checkout.html (โหลดล่วงหน้าเพื่อให้ป๊อปอัปขึ้นทันที) ---- */
 function loadSwal(){
@@ -82,7 +60,94 @@ async function lineFailedPopup(){
   window.location.href=ADMIN_LINE_URL;
 }
 
+/* ---- หาพิกัดร้านจากที่อยู่อัตโนมัติ (Nominatim/OpenStreetMap) — เก็บผลใน localStorage จึงค้นแค่ครั้งแรก ---- */
+function applyOrigin(lat,lng){
+  SHIP.origin={lat,lng};
+  if(originMk) originMk.setLatLng([lat,lng]);
+  if(map&&!marker) map.setView([lat,lng],12);
+  if(ship.lat!=null) calcDelivery();     // มีหมุดอยู่แล้ว -> คำนวณค่าส่งใหม่จากจุดเริ่มต้นที่ถูกต้อง
+}
+async function resolveOrigin(){
+  if(!SHIP.autoGeocode) return;
+  const KEY='menz_origin_v1';
+  try{const c=JSON.parse(localStorage.getItem(KEY)); if(c&&c.addr===SHIP.address){applyOrigin(c.lat,c.lng);return}}catch{}
+  for(const q of SHIP.geoQueries){
+    try{
+      const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=th&q='+encodeURIComponent(q));
+      const d=await r.json();
+      if(d&&d[0]){
+        const lat=+d[0].lat, lng=+d[0].lon;
+        // รับเฉพาะผลที่อยู่ในพื้นที่นนทบุรี กันได้สถานที่ชื่อซ้ำที่อื่น
+        if(lat>13.78&&lat<13.95&&lng>100.42&&lng<100.62){
+          applyOrigin(lat,lng);
+          try{localStorage.setItem(KEY,JSON.stringify({addr:SHIP.address,lat,lng}))}catch{}
+          return;
+        }
+      }
+    }catch(e){console.warn('ค้นพิกัดร้านไม่สำเร็จ:',e)}
+    await new Promise(r=>setTimeout(r,1100));   // Nominatim จำกัด 1 คำขอ/วินาที
+  }
+  console.warn('หาพิกัดร้านอัตโนมัติไม่ได้ ใช้พิกัดสำรองใน SHIP.origin');
+}
+function haversine(a,b,c,d){const R=6371,t=x=>x*Math.PI/180,dl=t(c-a),dg=t(d-b);
+  const k=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(k))}
+function calcDelivery(){
+  ship.km=Math.round(haversine(SHIP.origin.lat,SHIP.origin.lng,ship.lat,ship.lng)*SHIP.roadFactor*10)/10;
+  if(ship.km>SHIP.maxKm) ship.fee=null;
+  else if(SHIP.freeOver&&subTotal()>=SHIP.freeOver) ship.fee=0;
+  else ship.fee=SHIP.baseFee+Math.max(0,Math.ceil(ship.km-SHIP.baseKm))*SHIP.perKm;
+  $i('distInfo').textContent=ship.fee==null
+    ?`ระยะประมาณ ${ship.km} กม. — เกินพื้นที่ให้บริการ Delivery (ไม่เกิน ${SHIP.maxKm} กม.) กรุณาเลือกจุดใหม่หรือใช้ Flash Express`
+    :`ระยะประมาณ ${ship.km} กม. — ค่าส่ง ${money(ship.fee)} บาท`;
+  renderSummary();
+}
+function initMap(){
+  if(map) return;
+  map=L.map('map').setView([SHIP.origin.lat,SHIP.origin.lng],11);
+  const tl=L.tileLayer(SHIP.tileUrl,{maxZoom:19,attribution:SHIP.tileAttr}).addTo(map);
+  let bad=0; tl.on('tileerror',()=>{ if(++bad===4) toast('โหลดภาพแผนที่ไม่สำเร็จ — กรุณาเปิดเว็บผ่านเว็บเซิร์ฟเวอร์หรือโดเมนจริง ไม่ใช่เปิดไฟล์ในเครื่อง') });
+  originMk=L.circleMarker([SHIP.origin.lat,SHIP.origin.lng],{radius:8,color:'#8B1E2D',fillColor:'#FF5A1F',fillOpacity:1}).addTo(map).bindTooltip('MENZSHOPS (จุดรับสินค้า)');
+  map.on('click',e=>setPin(e.latlng.lat,e.latlng.lng));
+}
+function setPin(lat,lng){
+  if(!marker){marker=L.marker([lat,lng],{draggable:true}).addTo(map);marker.on('dragend',()=>{const q=marker.getLatLng();setPin(q.lat,q.lng)})}
+  else marker.setLatLng([lat,lng]);
+  ship.lat=lat;ship.lng=lng;calcDelivery();
+}
+function useMyLocation(){
+  if(!navigator.geolocation){toast('อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง');return}
+  navigator.geolocation.getCurrentPosition(
+    pos=>{map.setView([pos.coords.latitude,pos.coords.longitude],16);setPin(pos.coords.latitude,pos.coords.longitude)},
+    ()=>toast('อ่านตำแหน่งไม่ได้ กรุณาอนุญาตการเข้าถึงตำแหน่ง หรือแตะบนแผนที่เพื่อปักหมุด'),
+    {enableHighAccuracy:true,timeout:10000});
+}
+function onShipChange(){
+  ship.type=document.querySelector('input[name=ship]:checked').value;
+  $i('mapBox').classList.toggle('d-none',ship.type!=='delivery');
+  if(ship.type==='delivery'){initMap();setTimeout(()=>map.invalidateSize(),150)}
+  renderSummary();
+}
+function updateShipOptions(){   // Delivery เลือกได้เฉพาะจังหวัดในกรุงเทพฯ/ปริมณฑล
+  const metro=isMetro($i('province').value), d=document.querySelector('input[name=ship][value=delivery]');
+  d.disabled=!metro; $i('deliveryOpt').classList.toggle('disabled',!metro);
+  $i('deliveryNote').textContent=metro?'':'Delivery ใช้ได้เฉพาะกรุงเทพฯ และปริมณฑล (จังหวัดที่เลือกอยู่นอกพื้นที่)';
+  if(!metro&&ship.type==='delivery'){document.querySelector('input[name=ship][value=flash]').checked=true;onShipChange()}
+}
+function validateShip(){
+  if(ship.type!=='delivery') return true;
+  if(ship.lat==null){toast('กรุณาปักหมุดจุดจัดส่งบนแผนที่');return false}
+  if(ship.fee==null){toast('จุดจัดส่งอยู่นอกพื้นที่ Delivery กรุณาเลือกจุดใหม่หรือใช้ Flash Express');return false}
+  return true;
+}
+function lockComplete(){   // ยอดอาจเปลี่ยนเมื่อย้อนกลับมาแก้ขนส่ง -> ต้องแนบสลิปใหม่
+  const b=$i('completebtn'); b.disabled=true; b.textContent='ยืนยันคำสั่งซื้อ (แนบสลิปก่อน)'; $i('slip').value='';
+}
+
 function initCheckoutPage(){
+  resolveOrigin();
+  $i('feeRule').textContent=`ค่าส่งเริ่มต้น ${SHIP.baseFee} บาท (ไม่เกิน ${SHIP.baseKm} กม.) เกินนั้นเพิ่มกม.ละ ${SHIP.perKm} บาท`+(SHIP.freeOver?` · ซื้อครบ ${SHIP.freeOver} บาท ส่งฟรี`:'');
+  document.querySelectorAll('input[name=ship]').forEach(r=>r.addEventListener('change',onShipChange));
+  $i('province').addEventListener('change',updateShipOptions);
   loadSwal();
   if(location.protocol==='file:'){   // เปิดจากไฟล์ในเครื่อง origin = null -> เซิร์ฟเวอร์ LINE/Sheet จะบล็อกด้วย CORS
     console.warn('เปิดหน้านี้ผ่าน file:// — API ของ LINE/Google Sheet จะถูกบล็อกด้วย CORS ให้เปิดผ่านเว็บเซิร์ฟเวอร์หรือโดเมนจริง');
@@ -95,6 +160,7 @@ function initCheckoutPage(){
     const b=e.target.closest('[data-go]'); if(!b) return;
     const to=+b.dataset.go;
     if(to>step&&step===1){ if(!getCart().length){toast('ไม่มีสินค้าในตะกร้า');return} if(!validateForm())return; }
+    if(to>step&&step===2&&!validateShip())return;
     showStep(to);
   });
   document.querySelectorAll('#firstName,#lastName,#email,#address,#zipcode,#tel,#province').forEach(el=>el.addEventListener('input',()=>el.classList.remove('is-invalid')));
@@ -113,9 +179,17 @@ async function loadProvince(){
 function renderSummary(){
   const items=getCart();
   $i('summaryCart').innerHTML=items.length?items.map(i=>`<li class="d-flex justify-content-between py-2 border-bottom" style="border-color:#4a403b!important"><div><div>${esc(i.name)}</div><small>${money(i.price)} × ${i.count}</small></div><b>${money(i.price*i.count)}</b></li>`).join(''):'<li class="text-center py-3">ไม่มีสินค้าในตะกร้า</li>';
+  $i('shipFee').textContent=ship.type==='delivery'?(ship.lat==null?'รอปักหมุด':ship.fee==null?'นอกพื้นที่':money(ship.fee)):'ฟรี';
   $i('amount').textContent=money(cartTotal());
 }
+function resetShip(){
+  ship={type:'flash',lat:null,lng:null,km:0,fee:0};
+  document.querySelector('input[name=ship][value=flash]').checked=true;
+  if(marker){marker.remove();marker=null}
+  $i('distInfo').textContent=''; onShipChange();
+}
 function resetForm(){
+  resetShip();
   ['firstName','lastName','address','zipcode','tel','email'].forEach(id=>{$i(id).value=''});
   $i('province').selectedIndex=0; $i('slip').value='';
   document.querySelectorAll('input[name=pay]').forEach(r=>r.checked=false);
@@ -125,6 +199,8 @@ function resetForm(){
   showStep(1);
 }
 function showStep(n){
+  if(n===2) updateShipOptions();
+  if(n<3) lockComplete();
   step=n;
   document.querySelectorAll('[data-step]').forEach(s=>s.classList.toggle('d-none',+s.dataset.step!==n));
   document.querySelectorAll('[data-pill]').forEach(p=>p.classList.toggle('on',+p.dataset.pill<=n));
@@ -151,10 +227,7 @@ function openChoice(){
   if(pay==='qr') openQrcode();
 }
 function confirmSlip(){   // ต้องแนบสลิปก่อน จึงปลดล็อกปุ่มยืนยันคำสั่งซื้อ
-  const file=$i('slip').files[0];
-  if(!file){toast('กรุณาแนบสลิปการชำระเงินก่อน');return}
-  if(!ALLOWED_SLIP_TYPES.has(file.type)){toast('รองรับรูปสลิปเฉพาะไฟล์ JPG หรือ PNG');return}
-  if(file.size>MAX_SLIP_BYTES){toast('รูปสลิปต้องมีขนาดไม่เกิน 10 MB');return}
+  if(!$i('slip').files.length){toast('กรุณาแนบสลิปการชำระเงินก่อน');return}
   bootstrap.Modal.getInstance('#payModal').hide();
   const b=$i('completebtn'); b.disabled=false; b.textContent='ยืนยันคำสั่งซื้อ';
 }
@@ -194,18 +267,18 @@ async function openQrcode(){
 }
 
 /* ---- ยืนยันคำสั่งซื้อ: LINE (จำเป็น) -> Google Sheet -> ใบเสร็จ ---- */
-const customerData=()=>({orderNumber:$i('ordernumber').textContent,name:$i('firstName').value,lastname:$i('lastName').value,address:$i('address').value,province:$i('province').value,zipcode:$i('zipcode').value,tel:$i('tel').value,email:$i('email').value,detail:'Email',cart:getCart()});
+const customerData=()=>({orderNumber:$i('ordernumber').textContent,name:$i('firstName').value,lastname:$i('lastName').value,address:$i('address').value,province:$i('province').value,zipcode:$i('zipcode').value,tel:$i('tel').value,email:$i('email').value,detail:'Email',shipping:ship.type==='delivery'?'Delivery':'Flash Express',shippingFee:shipFee(),distanceKm:ship.type==='delivery'?ship.km:'',lat:ship.lat??'',lng:ship.lng??'',mapUrl:mapUrl(),total:cartTotal(),cart:getCart()});
 async function postJson(url,body){
   const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok) throw new Error(url+' '+r.status);
 }
 async function sendLineMessage(){
   const d=customerData();
-  const slip=await buildSlipPayload($i('slip').files[0]);
   let m=`📦 ออเดอร์ใหม่\n\nเลขคำสั่งซื้อ : ${d.orderNumber}\nผู้รับ : ${d.name} ${d.lastname}\nโทร : ${d.tel}\nอีเมล : ${d.email}\nที่อยู่ : ${d.address} ${d.province} ${d.zipcode}\n\nรายการสินค้า\n`;
   d.cart.forEach((it,i)=>{m+=`${i+1}. ${it.name} x ${it.count}\n`});
-  m+=`\nยอดรวม : ${money(cartTotal())} บาท`;
-  await postJson(CK.lineApi,{message:m,slip});
+  m+=`\nขนส่ง : ${d.shipping}`+(ship.type==='delivery'?` (${ship.km} กม.) ค่าส่ง ${money(shipFee())} บาท\n📍 ${d.mapUrl}`:' (ฟรี)');
+  m+=`\n\nยอดรวม : ${money(cartTotal())} บาท`;
+  await postJson(CK.lineApi,{message:m});
 }
 async function sendAll(event){
   event?.preventDefault();
@@ -218,7 +291,7 @@ async function sendAll(event){
     await postJson(CK.sheetApi,customerData());
     $i('completebtn').disabled=true;
     try{await printLabel()}
-    catch(e){console.error(e);$i('receiptStatus').textContent='บันทึกคำสั่งซื้อแล้ว แต่สร้าง PDF ไม่สำเร็จ คุณยังดาวน์โหลดใบเสร็จได้';bootstrap.Modal.getOrCreateInstance('#receiptModal').show()}
+    catch(e){console.error(e);$i('receiptStatus').textContent='บันทึกคำสั่งซื้อแล้ว แต่สร้าง PDF ไม่สำเร็จ คุณยังพิมพ์ใบเสร็จได้';bootstrap.Modal.getOrCreateInstance('#receiptModal').show()}
   }catch(e){console.error(e);alert('เกิดข้อผิดพลาด กรุณาลองใหม่')}
   finally{hideLoading()}
 }
@@ -242,7 +315,7 @@ function buildReceipt(){
   <div class="receipt-customer"><div><strong>รับเงินจาก</strong> ${esc(d.name+' '+d.lastname)}</div><div><strong>ที่อยู่</strong> ${esc([d.address,d.province,d.zipcode].filter(Boolean).join(' '))}</div></div>
   <div class="receipt-items-title">รายการสินค้า</div>`;
   $i('bodyrecieve').innerHTML=d.cart.map((it,i)=>`<tr><td class="receipt-index">${i+1}</td><td>${esc(it.name)}</td><td class="receipt-quantity">${it.count}</td><td class="receipt-price">${money(it.price*it.count)}</td></tr>`).join('');
-  $i('recieveAmount').textContent=money(t);$i('recieveDiscount').textContent='0.00';$i('receiptNetAmount').textContent=money(t);
+  $i('recieveAmount').textContent=money(subTotal());$i('receiptShip').textContent=money(shipFee());$i('recieveDiscount').textContent='0.00';$i('receiptNetAmount').textContent=money(t);
   $i('recieveBahtText').textContent=bahtText(t);
 }
 async function generateReceiptPdf(){
