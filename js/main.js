@@ -100,7 +100,7 @@ function renderChrome() {
       <li class="nav-item"><a class="nav-link ${act('index.html')}" href="index.html">หน้าแรก</a></li>
       <li class="nav-item"><a class="nav-link ${act('shop.html')}" href="shop.html">ร้านค้า</a></li>
       <li class="nav-item"><a class="nav-link ${act('ship.html')}" href="ship.html"> การจัดส่ง</a></li>
-      <li class="nav-item"><a class="nav-link text-danger ${act('Dashboard.html')}" href="Dashboard.html">admin</a></li>
+      <li class="nav-item text-danger "><a class="nav-link ${act('Dashboard.html')}" href="Dashboard.html">admin</a></li>
     </ul></div></div></nav>`;
   $('#foot').innerHTML = `
   <footer class="footer"><div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
