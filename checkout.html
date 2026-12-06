@@ -4,7 +4,14 @@
 <title>ชำระเงิน — MENZSHOPS</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
-<link href="css/style.css" rel="stylesheet"></head>
+<link href="css/style.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+#map{height:320px;border-radius:12px;box-shadow:inset 0 3px 8px rgba(0,0,0,.5);z-index:0}
+.ship-opt{cursor:pointer}
+.ship-opt:has(input:checked){border:2px solid var(--accent)!important;box-shadow:0 0 14px var(--glow)}
+.ship-opt.disabled{opacity:.55;cursor:not-allowed}
+</style></head>
 <body class="page-checkout"><div id="nav"></div>
 <main class="section" style="padding-top:7rem"><div class="container">
  <div class="text-center mb-4"><h1>แบบฟอร์มคำสั่งซื้อ</h1>
@@ -13,6 +20,7 @@
   <div class="col-lg-4 order-lg-last"><div class="plate p-4 sticky-sum">
    <h2 class="h5">สรุปรายการสินค้า</h2><small>เลขคำสั่งซื้อ <b id="ordernumber"></b></small>
    <ul id="summaryCart" class="list-unstyled mt-3 mb-0"></ul><hr style="border-color:#4a403b">
+   <div class="d-flex justify-content-between mb-2"><span>ค่าจัดส่ง</span><b id="shipFee">ฟรี</b></div>
    <div class="d-flex justify-content-between fs-5"><span>ยอดชำระ</span><b class="price" id="amount">0.00</b></div></div></div>
   <div class="col-lg-8"><div class="plate p-4">
    <ol class="steps"><li data-pill="1" class="on">1 ข้อมูลผู้รับ</li><li data-pill="2">2 ขนส่ง</li><li data-pill="3">3 ชำระเงิน</li></ol>
@@ -28,7 +36,13 @@
    </div><button class="btn btn-brass w-100 mt-4" data-go="2">ทำรายการต่อ</button></section>
 
    <section data-step="2" class="d-none"><h2 class="h5 mb-3">เลือกขนส่ง</h2>
-    <div class="ship-card"><b>Flash Express</b><div class="small mt-2">กรุงเทพฯ และปริมณฑล 1-2 วัน<br>ต่างจังหวัด 2-3 วัน<br>พื้นที่ห่างไกล 3-5 วัน<br>ฟรีค่าจัดส่ง (บางพื้นที่อาจมีค่าบริการเพิ่ม)</div></div>
+    <label class="ship-card ship-opt d-block mb-3"><input class="form-check-input me-2" type="radio" name="ship" value="flash" checked><b>Flash Express</b> <span class="small">(ทั่วประเทศ)</span>
+     <div class="small mt-2">กรุงเทพฯ และปริมณฑล 1-2 วัน<br>ต่างจังหวัด 2-3 วัน<br>พื้นที่ห่างไกล 3-5 วัน<br>ฟรีค่าจัดส่ง (บางพื้นที่อาจมีค่าบริการเพิ่ม)</div></label>
+    <label class="ship-card ship-opt d-block" id="deliveryOpt"><input class="form-check-input me-2" type="radio" name="ship" value="delivery"><b>Delivery</b> <span class="small">(เฉพาะกรุงเทพฯ และปริมณฑล)</span>
+     <div class="small mt-2">ปักหมุดจุดจัดส่งบนแผนที่ ค่าส่งคิดตามระยะทางจากร้าน</div><div class="small mt-1" id="feeRule"></div><div class="small mt-1 fw-semibold" id="deliveryNote"></div></label>
+    <div id="mapBox" class="d-none mt-3">
+     <div class="d-flex flex-wrap gap-2 align-items-center mb-2"><button type="button" class="btn btn-wine" onclick="useMyLocation()">ใช้ตำแหน่งปัจจุบัน</button><small>แตะแผนที่หรือลากหมุดเพื่อเลือกจุดจัดส่ง</small></div>
+     <div id="map"></div><div id="distInfo" class="mt-2 fw-semibold"></div></div>
     <div class="d-flex gap-2 mt-4"><button class="btn btn-wine" data-go="1">ย้อนกลับ</button><button class="btn btn-brass flex-grow-1" data-go="3">ดำเนินการต่อ</button></div></section>
 
    <section data-step="3" class="d-none"><h2 class="h5 mb-3">ชำระเงิน</h2><div class="row g-3">
@@ -54,8 +68,7 @@
   <div id="pane-truemoney" class="d-none"><img src="img/tmnqr.jpg" class="pay-banner" alt="TrueMoney" data-f="1"></div>
  </div>
  <div class="d-flex justify-content-between align-items-baseline mt-3"><span>ยอดชำระ</span><b class="price fs-2" id="total1">0.00</b></div>
- <div class="input-group mt-3"><span class="input-group-text" style="background:#0f0e0e;color:var(--text);border-color:#000">แนบสลิป</span><input type="file" class="form-control" id="slip" accept="image/jpeg,image/png"></div>
- <div class="form-text">รองรับไฟล์ JPG หรือ PNG ขนาดไม่เกิน 10 MB</div>
+ <div class="input-group mt-3"><span class="input-group-text" style="background:#0f0e0e;color:var(--text);border-color:#000">แนบสลิป</span><input type="file" class="form-control" id="slip" accept="image/*"></div>
  <button class="btn btn-brass w-100 mt-3" onclick="confirmSlip()">ยืนยันการชำระเงิน</button>
 </div></div></div>
 
@@ -65,9 +78,9 @@
  <div class="modal-body"><div id="print-area" class="receipt-area"><div id="headrecieve"></div>
   <table class="receipt-table"><thead><tr><th class="receipt-index">ลำดับ</th><th>รายการ</th><th class="receipt-quantity">จำนวน</th><th class="receipt-price">ราคา</th></tr></thead><tbody id="bodyrecieve"></tbody></table>
   <div class="receipt-summary"><div id="recieveBahtText" class="receipt-baht-text"></div>
-   <div class="receipt-totals"><div><span>ยอดชำระ</span><span id="recieveAmount">0.00</span></div><div><span>ส่วนลด</span><span id="recieveDiscount">0.00</span></div><div class="receipt-net"><span>ยอดชำระสุทธิ</span><span id="receiptNetAmount">0.00</span></div></div></div>
+   <div class="receipt-totals"><div><span>ยอดสินค้า</span><span id="recieveAmount">0.00</span></div><div><span>ค่าจัดส่ง</span><span id="receiptShip">0.00</span></div><div><span>ส่วนลด</span><span id="recieveDiscount">0.00</span></div><div class="receipt-net"><span>ยอดชำระสุทธิ</span><span id="receiptNetAmount">0.00</span></div></div></div>
   <div class="receipt-footer"><div>หากต้องการสอบถามติดต่อ LINE : @menzshops</div><div>เปิดรับออเดอร์ทุกวันเวลา 08.00 - 22.00 น.</div></div></div></div>
- <div class="modal-footer"><button id="downloadReceiptBtn" class="btn btn-brass" onclick="downloadReceiptPdf()">ดาวน์โหลด PDF</button><button class="btn btn-wine" data-bs-dismiss="modal">ปิดและกลับหน้าแรก</button></div>
+ <div class="modal-footer"><button id="downloadReceiptBtn" class="btn btn-brass" onclick="downloadReceiptPdf()">ดาวน์โหลด PDF</button><button class="btn btn-wine" onclick="window.print()">พิมพ์ใบเสร็จ</button><button class="btn btn-wine" data-bs-dismiss="modal">ปิดและกลับหน้าแรก</button></div>
 </div></div></div>
 
 <div id="waiting" class="modal-waiting" style="display:none"><div class="plate p-4 text-center"><div class="spinner-border" style="color:var(--accent)" role="status"></div><div class="mt-3">กำลังทำรายการ...<br>อย่าปิดหรือรีเฟรชหน้านี้จนกว่าจะทำรายการเสร็จสิ้น</div></div></div>
@@ -76,5 +89,6 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="js/main.js"></script>
 <script src="js/checkout.js"></script></body></html>
