@@ -678,7 +678,7 @@ button:hover {
           <button class="btn btn-confirm" id="btnConfirm" onclick="confirmOrder()">
             <i class="fa-solid fa-check me-1"></i> ยืนยัน
           </button>
-       <button class="btn btn-ship" id="btnShip" onclick="printLabelAndShip()">
+       <button class="btn btn-ship" id="btnShip" onclick="startShipment()">
   <i class="fa-solid fa-truck me-1"></i> จัดส่ง
 </button>
         </div>
@@ -921,46 +921,41 @@ button:hover {
       });
     }
 
-    // === ครอบ changeStatus เดิม: copy ที่อยู่ + เปิด FlashPrinter ก่อนเปลี่ยนสถานะ ===
-function printLabelAndShip() {
-  // 1. ดึงข้อมูลจาก modal ที่กำลังแสดงอยู่ (ก่อน changeStatus จะปิด/รีเฟรชอะไร)
-  const customerName = (document.getElementById('m_customer')?.innerText || '').trim();
-  const tel = (document.getElementById('m_tel')?.innerText || '').trim();
-  const address = (document.getElementById('m_address')?.innerText || '').trim();
-  const addressText = `${customerName}\n${tel}\n${address}`;
+    function startShipment() {
+      const customerName = (document.getElementById('m_customer')?.innerText || '').trim();
+      const tel = (document.getElementById('m_tel')?.innerText || '').trim();
+      const address = (document.getElementById('m_address')?.innerText || '').trim();
+      const addressText = `${customerName}\n${tel}\n${address}`;
 
-  // 2. ส่งให้ WebView2 wrapper copy + เปิด FlashPrinter (ถ้าเปิดผ่าน wrapper)
-  if (window.chrome && window.chrome.webview) {
-    window.chrome.webview.postMessage({
-      action: "copy_and_open_flash_printer",
-      payload: addressText
-    });
-  } else {
-    // เผื่อเปิดผ่านเบราว์เซอร์ปกติ ไม่ใช่ผ่าน wrapper
-    navigator.clipboard.writeText(addressText);
-    alert("คัดลอกที่อยู่แล้ว (ยังไม่ได้เปิดผ่าน wrapper จึงต้องเปิด FlashPrinter เอง)");
-  }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(addressText).catch(err => {
+          console.error('คัดลอกที่อยู่ไม่สำเร็จ:', err);
+          alert('คัดลอกที่อยู่ไม่สำเร็จ กรุณาคัดลอกที่อยู่ด้วยตนเอง');
+        });
+      } else {
+        alert('เบราว์เซอร์นี้ไม่รองรับการคัดลอกที่อยู่ กรุณาคัดลอกที่อยู่ด้วยตนเอง');
+      }
 
-  // 3. ปิด modal รายละเอียด แล้วเปิด modal ใส่เลขพัสดุ (เปลี่ยนสถานะ + ส่งอีเมลตอนกดยืนยันใน modal นั้น)
-  const orderEl = document.getElementById('orderModal');
-  const showTrack = () => {
-    document.getElementById('t_orderNumber').textContent = '#' + (currentOrder?.orderNumber || '-');
-    document.getElementById('t_email').textContent = getOrderEmail(currentOrder || {}) || 'ไม่มีอีเมลลูกค้า';
-    document.getElementById('trackingInput').value = '';
-    document.getElementById('trackingError').style.display = 'none';
-    const tm = bootstrap.Modal.getOrCreateInstance(document.getElementById('trackModal'));
-    document.getElementById('trackModal').addEventListener('shown.bs.modal',
-      () => document.getElementById('trackingInput').focus(), { once: true });
-    tm.show();
-  };
-  const om = bootstrap.Modal.getInstance(orderEl);
-  if (om) {
-    orderEl.addEventListener('hidden.bs.modal', showTrack, { once: true });
-    om.hide();
-  } else {
-    showTrack();
-  }
-}
+      // ปิด modal รายละเอียด แล้วเปิด modal ใส่เลขพัสดุ
+      const orderEl = document.getElementById('orderModal');
+      const showTrack = () => {
+        document.getElementById('t_orderNumber').textContent = '#' + (currentOrder?.orderNumber || '-');
+        document.getElementById('t_email').textContent = getOrderEmail(currentOrder || {}) || 'ไม่มีอีเมลลูกค้า';
+        document.getElementById('trackingInput').value = '';
+        document.getElementById('trackingError').style.display = 'none';
+        const tm = bootstrap.Modal.getOrCreateInstance(document.getElementById('trackModal'));
+        document.getElementById('trackModal').addEventListener('shown.bs.modal',
+          () => document.getElementById('trackingInput').focus(), { once: true });
+        tm.show();
+      };
+      const om = bootstrap.Modal.getInstance(orderEl);
+      if (om) {
+        orderEl.addEventListener('hidden.bs.modal', showTrack, { once: true });
+        om.hide();
+      } else {
+        showTrack();
+      }
+    }
 
 // กดยืนยันใน modal เลขพัสดุ: ส่งอีเมล "พัสดุกำลังจัดส่ง" ให้ลูกค้า แล้วเปลี่ยนสถานะเป็น "สำเร็จ"
 function confirmShipment() {
