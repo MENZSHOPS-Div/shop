@@ -20,6 +20,48 @@ const getCart = () => Cart.items().map((i,k)=>{const p=find(i.id);return {index:
 const cartTotal = () => getCart().reduce((s,i)=>s+i.price*i.count,0);
 const showLoading = () => $i('waiting').style.display='flex';
 const hideLoading = () => $i('waiting').style.display='none';
+const MAX_SLIP_BYTES = 10 * 1024 * 1024;
+const ALLOWED_SLIP_TYPES = new Set(['image/jpeg','image/png']);
+
+function readFileAsDataUrl(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(new Error('อ่านไฟล์สลิปไม่สำเร็จ'));
+    reader.readAsDataURL(file);
+  });
+}
+function makeSlipPreview(file){
+  return new Promise((resolve,reject)=>{
+    const objectUrl=URL.createObjectURL(file), image=new Image();
+    const cleanUp=()=>URL.revokeObjectURL(objectUrl);
+    image.onload=()=>{
+      const edge=600, scale=Math.min(1,edge/Math.max(image.naturalWidth,image.naturalHeight));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+      const context=canvas.getContext('2d');
+      if(!context){cleanUp();reject(new Error('เตรียมภาพตัวอย่างสลิปไม่สำเร็จ'));return}
+      context.fillStyle='#fff'; context.fillRect(0,0,canvas.width,canvas.height);
+      context.drawImage(image,0,0,canvas.width,canvas.height);
+      cleanUp();
+      try{resolve(canvas.toDataURL('image/jpeg',0.75))}
+      catch(error){reject(error)}
+    };
+    image.onerror=()=>{cleanUp();reject(new Error('เปิดรูปสลิปไม่สำเร็จ'))};
+    image.src=objectUrl;
+  });
+}
+async function buildSlipPayload(file){
+  if(!file) throw new Error('กรุณาแนบสลิปการชำระเงิน');
+  if(!ALLOWED_SLIP_TYPES.has(file.type)) throw new Error('รองรับรูปสลิปเฉพาะไฟล์ JPG หรือ PNG');
+  if(file.size>MAX_SLIP_BYTES) throw new Error('รูปสลิปต้องมีขนาดไม่เกิน 10 MB');
+  const [originalDataUrl,previewDataUrl]=await Promise.all([
+    readFileAsDataUrl(file),
+    makeSlipPreview(file),
+  ]);
+  return {originalDataUrl,previewDataUrl};
+}
 
 /* ---- SweetAlert2: โหลดเองจาก CDN ไม่ต้องแก้ checkout.html (โหลดล่วงหน้าเพื่อให้ป๊อปอัปขึ้นทันที) ---- */
 function loadSwal(){
@@ -109,7 +151,10 @@ function openChoice(){
   if(pay==='qr') openQrcode();
 }
 function confirmSlip(){   // ต้องแนบสลิปก่อน จึงปลดล็อกปุ่มยืนยันคำสั่งซื้อ
-  if(!$i('slip').files.length){toast('กรุณาแนบสลิปการชำระเงินก่อน');return}
+  const file=$i('slip').files[0];
+  if(!file){toast('กรุณาแนบสลิปการชำระเงินก่อน');return}
+  if(!ALLOWED_SLIP_TYPES.has(file.type)){toast('รองรับรูปสลิปเฉพาะไฟล์ JPG หรือ PNG');return}
+  if(file.size>MAX_SLIP_BYTES){toast('รูปสลิปต้องมีขนาดไม่เกิน 10 MB');return}
   bootstrap.Modal.getInstance('#payModal').hide();
   const b=$i('completebtn'); b.disabled=false; b.textContent='ยืนยันคำสั่งซื้อ';
 }
@@ -156,10 +201,11 @@ async function postJson(url,body){
 }
 async function sendLineMessage(){
   const d=customerData();
+  const slip=await buildSlipPayload($i('slip').files[0]);
   let m=`📦 ออเดอร์ใหม่\n\nเลขคำสั่งซื้อ : ${d.orderNumber}\nผู้รับ : ${d.name} ${d.lastname}\nโทร : ${d.tel}\nอีเมล : ${d.email}\nที่อยู่ : ${d.address} ${d.province} ${d.zipcode}\n\nรายการสินค้า\n`;
   d.cart.forEach((it,i)=>{m+=`${i+1}. ${it.name} x ${it.count}\n`});
   m+=`\nยอดรวม : ${money(cartTotal())} บาท`;
-  await postJson(CK.lineApi,{message:m});
+  await postJson(CK.lineApi,{message:m,slip});
 }
 async function sendAll(event){
   event?.preventDefault();
@@ -172,7 +218,7 @@ async function sendAll(event){
     await postJson(CK.sheetApi,customerData());
     $i('completebtn').disabled=true;
     try{await printLabel()}
-    catch(e){console.error(e);$i('receiptStatus').textContent='บันทึกคำสั่งซื้อแล้ว แต่สร้าง PDF ไม่สำเร็จ คุณยังพิมพ์ใบเสร็จได้';bootstrap.Modal.getOrCreateInstance('#receiptModal').show()}
+    catch(e){console.error(e);$i('receiptStatus').textContent='บันทึกคำสั่งซื้อแล้ว แต่สร้าง PDF ไม่สำเร็จ คุณยังดาวน์โหลดใบเสร็จได้';bootstrap.Modal.getOrCreateInstance('#receiptModal').show()}
   }catch(e){console.error(e);alert('เกิดข้อผิดพลาด กรุณาลองใหม่')}
   finally{hideLoading()}
 }
