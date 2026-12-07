@@ -1,80 +1,161 @@
 <!doctype html>
-<html lang="th"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MENZSHOPS — ร้านค้าสำหรับสุภาพบุรุษ</title>
-<meta name="description" content="MENZSHOPS ร้านค้าสำหรับสุภาพบุรุษ น้ำหอม วิตามินบำรุง และเจลสปาสำหรับผู้ชาย">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
-<link href="css/style.css" rel="stylesheet"></head>
+<html lang="th">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>การจัดส่ง — MENZSHOPS</title>
+ <meta name="description" content="รายละเอียดการจัดส่งแบบปกติและ Delivery ของ MENZSHOPS พร้อมพื้นที่ให้บริการและอัตราค่าจัดส่ง">
+ <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+ <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+ <link href="css/style.css" rel="stylesheet">
+ <style>
+  .ship-page{padding:calc(var(--nav-h,76px) + 2rem) 0 4rem}
+  .ship-intro{max-width:760px;margin:0 auto 2rem}
+  .ship-intro .eyebrow{color:var(--gold);letter-spacing:.12em;font-size:.8rem;font-weight:700}
+  .ship-notice{display:flex;align-items:center;justify-content:center;gap:1.25rem;text-align:center;padding:clamp(1.25rem,4vw,2.5rem);border-radius:22px;background:linear-gradient(145deg,#572719,#3e1b12);border:1px solid #75422d;box-shadow:0 14px 34px rgba(0,0,0,.32)}
+  .ship-notice img{width:62px;height:62px;object-fit:contain;flex:0 0 auto}
+  .ship-notice h2{font-size:clamp(1.25rem,2.5vw,1.8rem);color:#fff;margin:.2rem 0 .45rem}
+  .ship-notice p{color:#f5eee8;margin:0}
+  .ship-notice .notice-kicker{display:inline-block;color:var(--gold);font-weight:700;letter-spacing:.12em;font-size:.82rem}
+  .ship-service{margin-top:2rem;padding:clamp(1rem,3vw,2rem);border:1px solid rgba(214,162,74,.24);border-radius:24px;background:linear-gradient(145deg,rgba(45,39,36,.96),rgba(22,20,19,.98));box-shadow:0 14px 32px rgba(0,0,0,.25)}
+  .ship-service h2{color:var(--gold);font-size:clamp(1.55rem,3vw,2.15rem);margin:.35rem 0 1rem}
+  .ship-kind{display:inline-flex;align-items:center;gap:.45rem;border:1px solid rgba(214,162,74,.45);border-radius:999px;padding:.25rem .8rem;color:var(--gold);font-size:.85rem;font-weight:700}
+  .ship-details{display:grid;gap:.55rem;margin:0 0 1.1rem}
+  .ship-detail{display:grid;grid-template-columns:minmax(115px,160px) 1fr;gap:.7rem;padding:.55rem .75rem;border-radius:10px;background:rgba(255,255,255,.045)}
+  .ship-detail dt{margin:0;color:#e8c47e;font-weight:700}
+  .ship-detail dd{margin:0;color:var(--text)}
+  .ship-table-wrap{overflow-x:auto;border-radius:12px}
+  .ship-table{width:100%;min-width:0;table-layout:fixed;margin:0;--bs-table-color:#fff;--bs-table-bg:#211a17;--bs-table-border-color:#6f5a4e;color:#fff;background:#211a17}
+  .ship-table th{background:#522415!important;color:#fff!important;text-align:center;vertical-align:middle;border-color:#6f5a4e;padding:.8rem .6rem;overflow-wrap:anywhere}
+  .ship-table td{background:#211a17!important;color:#fff!important;vertical-align:middle;text-align:center;padding:.62rem .55rem;border-color:#6f5a4e;overflow-wrap:anywhere}
+  .ship-table td:first-child{text-align:left}
+  .ship-table .fee{font-weight:700;white-space:nowrap}
+  .ship-free-note{margin-top:1rem;padding:.8rem 1rem;border-radius:12px;background:linear-gradient(90deg,rgba(214,162,74,.18),rgba(214,162,74,.06));border:1px solid rgba(214,162,74,.3);color:#f4d79f;font-weight:600}
+  .ship-visual{height:100%;min-height:390px;overflow:hidden;border-radius:18px;background:linear-gradient(145deg,#50301f,#201a17);border:1px solid rgba(255,255,255,.09)}
+  .ship-photo{display:block;width:100%;height:100%;min-height:390px;object-fit:cover;object-position:right center}
+  .ship-provider{color:#e6d8cb;margin-bottom:1rem}
+  .ship-provider strong{color:#fff;font-size:1.08rem}
+  .ship-rate-title{font-weight:700;color:#e8c47e;margin:1.1rem 0 .55rem}
+  .ship-rates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+  .ship-rate{padding:.72rem .8rem;border:1px solid rgba(214,162,74,.22);border-radius:12px;background:rgba(255,255,255,.045)}
+  .ship-rate span{display:block;color:#c9beb5;font-size:.9rem}
+  .ship-rate strong{display:block;color:#fff;font-size:1.05rem}
+  .ship-rate.base{grid-column:1/-1;background:rgba(214,162,74,.1)}
+  .ship-calc-note{font-size:.88rem;color:#cbc3bb;margin:.8rem 0 0}
+  .ship-scootar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:1.25rem;padding:1rem;border-radius:14px;background:#f1ece5;color:#3a2920}
+  .ship-scootar-mark{font-size:1.35rem;font-weight:700;color:#00a8ba;letter-spacing:-.04em}
+  .ship-scootar p{margin:0;font-size:.92rem}
+  .ship-contact{margin-top:1.2rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.12)}
+  .ship-contact strong{color:#fff}
+  .ship-contact a{color:#71df75;text-decoration:none;font-weight:700}
+  .ship-hours{color:#c9beb5;font-size:.9rem}
+  @media(max-width:767.98px){
+   .ship-page{padding-top:calc(var(--nav-h,76px) + 1.25rem)}
+   .ship-notice{flex-direction:column;gap:.55rem}
+   .ship-notice img{width:52px;height:52px}
+   .ship-service{border-radius:18px}
+   .ship-detail{grid-template-columns:1fr;gap:.05rem}
+   .ship-table{font-size:.82rem}
+   .ship-table th,.ship-table td{padding:.48rem .34rem;line-height:1.45}
+   .ship-visual{min-height:0;height:auto;aspect-ratio:4/3}
+   .ship-photo{min-height:0;height:100%;aspect-ratio:auto}
+  }
+  @media(max-width:420px){.ship-rates{grid-template-columns:1fr}.ship-rate.base{grid-column:auto}.ship-table{font-size:.74rem}.ship-table th,.ship-table td{padding:.4rem .26rem}}
+ </style>
+</head>
+<body>
+<div id="nav"></div>
+<main class="ship-page">
+ <div class="container">
+  <header class="ship-intro text-center">
+   <div class="eyebrow">MENZSHOPS · SHIPPING</div>
+   <h1>ข้อมูลการจัดส่ง</h1>
+   <p class="lead-muted mx-auto mb-0">เลือกวิธีจัดส่งที่เหมาะกับคุณ ดูพื้นที่ให้บริการ ระยะเวลา และค่าจัดส่งก่อนสั่งซื้อ</p>
+  </header>
 
-<body><div id="nav"></div>
-<header class="hero" style="padding-top:62px">
- <div class="hero-slides" id="heroSlides"></div>
-</header>
-<script>
-  (function () {
-    // ===== ตั้งค่า: ชื่อไฟล์ภาพในโฟลเดอร์ image/ (เพิ่ม/ลด/สลับลำดับได้) =====
-    var BANNER_IMAGES = [
-        'img/5.png',
-        'img/6.png',
-        'img/7.png'
-        
-    ];
-    var INTERVAL_MS = 5000;   // เปลี่ยนภาพทุกกี่มิลลิวินาที (5000 = 5 วินาที)
-    var FADE_MS = 1500;       // ต้องเท่ากับ transition ของ .hero-slide ใน css/hero-banner.css
-    // =======================================================================
+  <aside class="ship-notice" aria-labelledby="shipNoticeTitle">
+   <img src="img/logo.png" alt="MENZSHOPS">
+   <div>
+    <span class="notice-kicker">ประกาศ</span>
+    <h2 id="shipNoticeTitle">กรุณาถ่ายวิดีโอตอนแกะกล่องพัสดุทุกครั้ง</h2>
+    <p>ในกรณีที่สินค้าชำรุดหรือได้รับสินค้าไม่ครบ ทางร้านรับผิดชอบเมื่อมีหลักฐานแสดงสภาพกล่องพัสดุสมบูรณ์ก่อนเปิดเท่านั้น</p>
+   </div>
+  </aside>
 
-    var box = document.getElementById('heroSlides');
-    if (!box) return;
+  <section class="ship-service" aria-labelledby="flashTitle">
+   <div class="row align-items-stretch g-4 g-lg-5">
+    <div class="col-lg-7">
+     <span class="ship-kind">จัดส่งทั่วประเทศ</span>
+     <h2 id="flashTitle">การจัดส่งแบบปกติ</h2>
+     <dl class="ship-details">
+      <div class="ship-detail"><dt>ผู้ให้บริการ</dt><dd>Flash Express</dd></div>
+      <div class="ship-detail"><dt>พื้นที่ให้บริการ</dt><dd>ทั่วประเทศไทย</dd></div>
+      <div class="ship-detail"><dt>ระยะเวลาจัดส่ง</dt><dd>กรุงเทพฯ และปริมณฑลประมาณ 1–2 วัน · ต่างจังหวัดประมาณ 2–5 วัน</dd></div>
+      <div class="ship-detail"><dt>ตัดรอบจัดส่ง</dt><dd>ทุกวัน เวลา 14.00 น.</dd></div>
+     </dl>
+     <h3 class="h5 ship-rate-title">อัตราค่าจัดส่ง</h3>
+     <div class="ship-table-wrap">
+      <table class="table table-bordered ship-table">
+       <thead><tr><th colspan="2">พื้นที่</th><th>ค่าส่ง</th></tr></thead>
+       <tbody>
+        <tr><td colspan="2">กรุงเทพมหานคร, สมุทรปราการ, นนทบุรี, ปทุมธานี และนครปฐม</td><td class="fee">28.00 บาท</td></tr>
+        <tr><td colspan="2">ต่างจังหวัด</td><td class="fee">38.00 บาท</td></tr>
+        <tr><td rowspan="3">พื้นที่พิเศษ</td><td>ภูเก็ต</td><td class="fee">88.00 บาท</td></tr>
+        <tr><td>เกาะสมุย, เกาะพะงัน, เกาะเต่า และพื้นที่เกาะอื่น ๆ</td><td class="fee">98.00 บาท</td></tr>
+        <tr><td>ปัตตานี, ยะลา และนราธิวาส</td><td class="fee">108.00 บาท</td></tr>
+       </tbody>
+      </table>
+     </div>
+     <div class="ship-free-note">ยอดสั่งซื้อต่อรอบบิล 300 บาทขึ้นไป ส่งฟรี (พื้นที่พิเศษ 50 บาท)</div>
+    </div>
+    <div class="col-lg-5">
+     <div class="ship-visual">
+      <img class="ship-photo" src="img/flash.png" alt="พนักงานและรถจัดส่ง Flash Express">
+     </div>
+    </div>
+   </div>
+  </section>
 
-    // โหลดภาพก่อน เก็บเฉพาะภาพที่มีไฟล์จริง (ถ้ายังไม่ได้ใส่ไฟล์ จะใช้พื้นหลังเดิม bg.png)
-    var loaded = [];
-    var pending = BANNER_IMAGES.length;
-
-    BANNER_IMAGES.forEach(function (src, i) {
-        var img = new Image();
-        img.onload = function () { loaded[i] = src; done(); };
-        img.onerror = function () { done(); };
-        img.src = src;
-    });
-
-    function done() {
-        if (--pending > 0) return;
-        start(loaded.filter(Boolean));
-    }
-
-    function start(list) {
-        if (!list.length) return;
-
-        var slides = list.map(function (src) {
-            var d = document.createElement('div');
-            d.className = 'hero-slide';
-            d.style.backgroundImage = 'url("' + src + '")';
-            box.appendChild(d);
-            return d;
-        });
-
-        var current = 0;
-        slides[0].classList.add('active');
-        if (slides.length < 2) return;
-
-        setInterval(function () {
-            var old = slides[current];
-            current = (current + 1) % slides.length;
-
-            old.classList.remove('active');
-            old.classList.add('prev');
-            slides[current].classList.add('active');
-
-            setTimeout(function () { old.classList.remove('prev'); }, FADE_MS + 100);
-        }, INTERVAL_MS);
-    }
-})();
-
-</script>
+  <section class="ship-service" aria-labelledby="deliveryTitle">
+   <div class="row align-items-stretch g-4 g-lg-5">
+    <div class="col-lg-7">
+     <span class="ship-kind">จัดส่งด่วนในพื้นที่</span>
+     <h2 id="deliveryTitle">การจัดส่งแบบ Delivery</h2>
+     <p class="ship-provider">ผู้ให้บริการ: <strong>Lalamove</strong></p>
+     <dl class="ship-details">
+      <div class="ship-detail"><dt>พื้นที่ให้บริการ</dt><dd>กรุงเทพฯ และปริมณฑล</dd></div>
+      <div class="ship-detail"><dt>ระยะเวลาจัดส่ง</dt><dd>เรียกรถภายในประมาณ 10 นาทีหลังชำระเงิน และจัดส่งถึงภายในประมาณ 1 ชั่วโมง ทั้งนี้ขึ้นอยู่กับพื้นที่และสภาพจราจร</dd></div>
+      <div class="ship-detail"><dt>วิธีคำนวณค่าส่ง</dt><dd>ประเมินระยะทางจากร้านถึงตำแหน่งที่ปักหมุดในหน้า checkout</dd></div>
+     </dl>
+     <h3 class="h5 ship-rate-title">อัตราค่าจัดส่ง Delivery</h3>
+     <div class="ship-rates" aria-label="อัตราค่าจัดส่งตามระยะทาง">
+      <div class="ship-rate base"><span>ค่าบริการเริ่มต้น</span><strong>36 บาท</strong></div>
+      <div class="ship-rate"><span>กิโลเมตรที่ 1–20</span><strong>7.3 บาท/กม.</strong></div>
+      <div class="ship-rate"><span>กิโลเมตรที่ 21–30</span><strong>8.1 บาท/กม.</strong></div>
+      <div class="ship-rate"><span>กิโลเมตรที่ 31 ขึ้นไป</span><strong>14 บาท/กม.</strong></div>
+     </div>
+     <p class="ship-calc-note">คิดค่าบริการเริ่มต้นรวมกับค่าระยะทางตามแต่ละช่วง ปัดเศษระยะทางขึ้นเป็นกิโลเมตรเต็ม และให้บริการไม่เกิน 40 กม.</p>
+     <div class="ship-scootar">
+      <span class="ship-scootar-mark">skootar</span>
+      <p>กรณีต้องการบริการเก็บค่าสินค้าที่ปลายทาง ค่าส่งและค่าธรรมเนียมคิดตามระยะทาง สอบถามแอดมินก่อนสั่งซื้อ</p>
+     </div>
+     <div class="ship-contact">
+      <strong>ต้องการจัดส่งด่วน? ติดต่อสั่งซื้อกับแอดมินโดยตรง</strong><br>
+      <a href="https://line.me/R/ti/p/@menzshops">LINE @menzshops</a>
+      <div class="ship-hours">เปิดรับออเดอร์ทุกวัน เวลา 9.00–23.00 น.</div>
+     </div>
+    </div>
+    <div class="col-lg-5">
+     <div class="ship-visual">
+      <img class="ship-photo" src="img/delivery.png" alt="พนักงานจัดส่งด่วน Lalamove">
+     </div>
+    </div>
+   </div>
+  </section>
+ </div>
+</main>
 <div id="foot"></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="js/main.js"></script></body></html>
+<script src="js/main.js"></script>
 </body>
 </html>
-
