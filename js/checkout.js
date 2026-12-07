@@ -357,7 +357,7 @@ async function openQrcode(){
 }
 
 /* ---- ยืนยันคำสั่งซื้อ: LINE (จำเป็น) -> Google Sheet -> ใบเสร็จ ---- */
-const customerData=()=>({orderNumber:$i('ordernumber').textContent,name:$i('firstName').value,lastname:$i('lastName').value,address:$i('address').value,province:$i('province').value,zipcode:$i('zipcode').value,tel:$i('tel').value,email:$i('email').value,detail:'Email',shipping:ship.type==='delivery'?'Delivery':'Flash Express',shippingFee:shipFee(),distanceKm:ship.type==='delivery'?ship.km:'',lat:ship.lat??'',lng:ship.lng??'',mapUrl:mapUrl(),pinAddress:ship.addr||'',total:cartTotal(),cart:getCart()});
+const customerData=()=>({orderNumber:$i('ordernumber').textContent,name:$i('firstName').value,lastname:$i('lastName').value,address:$i('address').value,province:$i('province').value,zipcode:$i('zipcode').value,tel:$i('tel').value,email:$i('email').value,detail:ship.type,shipping:ship.type==='delivery'?'Delivery':'Flash Express',shippingFee:shipFee(),distanceKm:ship.type==='delivery'?ship.km:'',lat:ship.lat??'',lng:ship.lng??'',mapUrl:mapUrl(),pinAddress:ship.addr||'',total:cartTotal(),cart:getCart()});
 async function postJson(url,body){
   const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok) throw new Error(url+' '+r.status);
