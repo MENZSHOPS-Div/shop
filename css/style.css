@@ -4,951 +4,221 @@
    ===================================================== */
 
 /* 1) ตัวแปรสีตามที่กำหนด */
-:root {
-  --primary: #8B1E2D;
-  --accent: #FF5A1F;
-  --bg: #171717;
-  --text: #F5F0EB;
-  --gold: #D6A24A;
-  --secondary: #D6A24A;
-  --glow: rgba(255, 90, 31, .45);
-  --brass: linear-gradient(145deg, #ff8a55, #FF5A1F 45%, #b83a0c);
-  --goldgrad: linear-gradient(145deg, #efd08a, #D6A24A 50%, #8e6a22);
+:root{
+  --primary:#8B1E2D; --accent:#FF5A1F; --bg:#171717; --text:#F5F0EB; --gold:#D6A24A; --secondary:#D6A24A;
+  --glow:rgba(255,90,31,.45); --brass:linear-gradient(145deg,#ff8a55,#FF5A1F 45%,#b83a0c); --goldgrad:linear-gradient(145deg,#efd08a,#D6A24A 50%,#8e6a22);
   /* เงาแบบนูน (ลอยขึ้น) และแบบจม (เว้าเข้า) เลียนวัสดุจริง */
-  --raised: 0 10px 22px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 -2px 4px rgba(0, 0, 0, .5);
-  --inset: inset 0 3px 8px rgba(0, 0, 0, .8), inset 0 -1px 0 rgba(255, 255, 255, .06);
-  --bs-body-bg: var(--bg);
-  --bs-body-color: var(--text);
+  --raised:0 10px 22px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.08),inset 0 -2px 4px rgba(0,0,0,.5);
+  --inset:inset 0 3px 8px rgba(0,0,0,.8),inset 0 -1px 0 rgba(255,255,255,.06);
+  --bs-body-bg:var(--bg); --bs-body-color:var(--text);
 }
 
 /* 2) พื้นฐาน — พื้นหลังลายหนังด้วย gradient ซ้ำ */
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 80px
-}
-
-body {
-  font-family: 'Sarabun', sans-serif;
-  line-height: 1.8;
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{
+  font-family:'Sarabun',sans-serif;line-height:1.8;
   background:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, .015) 0 2px, transparent 2px 4px),
-    radial-gradient(ellipse at top, #2a1518, var(--bg) 72%);
-  background-attachment: fixed;
+    repeating-linear-gradient(45deg,rgba(255,255,255,.015) 0 2px,transparent 2px 4px),
+    radial-gradient(ellipse at top,#2a1518,var(--bg) 72%);
+  background-attachment:fixed;
 }
-
-h1,
-h2,
-h3,
-h4,
-.brand {
-  font-family: 'Cormorant Garamond', 'Sarabun', serif;
-  font-weight: 700;
-  letter-spacing: .02em
-}
-
-h2 {
-  font-size: clamp(2rem, 4vw, 2.8rem)
-}
-
-a {
-  color: var(--accent);
-  text-decoration: none
-}
-
-a:hover {
-  color: var(--secondary)
-}
-
-:focus-visible {
-  outline: 2px solid var(--secondary);
-  outline-offset: 3px
-}
-
-.section {
-  padding: 5.5rem 0
-}
-
-.lead-muted {
-  color: #cbc3bb;
-  max-width: 60ch
-}
+h1,h2,h3,h4,.brand{font-family:'Cormorant Garamond','Sarabun',serif;font-weight:700;letter-spacing:.02em}
+h2{font-size:clamp(2rem,4vw,2.8rem)}
+a{color:var(--accent);text-decoration:none}
+a:hover{color:var(--secondary)}
+:focus-visible{outline:2px solid var(--secondary);outline-offset:3px}
+.section{padding:5.5rem 0}
+.lead-muted{color:#cbc3bb;max-width:60ch}
 
 /* 3) นาวบาร์: แถบไม้/หนังเย็บขอบ */
-.navbar-menz {
-  background: linear-gradient(#2a2423, #181514);
-  border-bottom: 2px solid #000;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .7), inset 0 -1px 0 var(--accent);
+.navbar-menz{
+  background:linear-gradient(#2a2423,#181514);
+  border-bottom:2px solid #000;box-shadow:0 6px 18px rgba(0,0,0,.7),inset 0 -1px 0 var(--accent);
 }
-
-.brand {
-  font-size: 1.6rem;
-  color: var(--text) !important;
-  text-shadow: 0 -1px 0 #000, 0 1px 0 rgba(255, 90, 31, .5)
-}
-
-.brand span {
-  color: var(--accent)
-}
-
-.navbar-menz .nav-link {
-  color: var(--text);
-  padding: .5rem 1rem
-}
-
-.navbar-menz .nav-link:hover,
-.navbar-menz .nav-link.active {
-  color: var(--accent)
-}
-
-.navbar-toggler {
-  background: #0003;
-  box-shadow: var(--inset);
-  border: 1px solid #000
-}
-
-.navbar-toggler-icon {
-  filter: invert(1)
-}
-
-.cart-badge {
-  background: var(--gold);
-  color: #1c0b04;
-  border-radius: 50px;
-  padding: 0 .5rem;
-  font-size: .75rem;
-  box-shadow: var(--raised)
-}
+.brand{font-size:1.6rem;color:var(--text)!important;text-shadow:0 -1px 0 #000,0 1px 0 rgba(255,90,31,.5)}
+.brand span{color:var(--accent)}
+.navbar-menz .nav-link{color:var(--text);padding:.5rem 1rem}
+.navbar-menz .nav-link:hover,.navbar-menz .nav-link.active{color:var(--accent)}
+.navbar-toggler{background:#0003;box-shadow:var(--inset);border:1px solid #000}
+.navbar-toggler-icon{filter:invert(1)}
+.cart-badge{background:var(--gold);color:#1c0b04;border-radius:50px;padding:0 .5rem;font-size:.75rem;box-shadow:var(--raised)}
 
 /* ปุ่มทองเหลืองนูน กดแล้วจมลง */
-.btn-brass {
-  background: var(--brass);
-  color: #1c0b04;
-  font-weight: 700;
-  border: 1px solid #8a2f0c;
-  border-radius: 8px;
-  padding: .65rem 1.6rem;
-  box-shadow: var(--raised);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
-  transition: transform .15s, box-shadow .15s, filter .2s;
+.btn-brass{
+  background:var(--brass);color:#1c0b04;font-weight:700;border:1px solid #8a2f0c;border-radius:8px;
+  padding:.65rem 1.6rem;box-shadow:var(--raised);text-shadow:0 1px 0 rgba(255,255,255,.35);
+  transition:transform .15s,box-shadow .15s,filter .2s;
 }
-
-.btn-brass:hover {
-  filter: brightness(1.12);
-  color: #1c0b04
-}
-
-.btn-brass:active {
-  transform: translateY(2px);
-  box-shadow: var(--inset)
-}
-
-.btn-wine {
-  background: linear-gradient(145deg, #a82638, var(--primary));
-  color: var(--text);
-  border: 1px solid #000;
-  border-radius: 8px;
-  box-shadow: var(--raised);
-  padding: .5rem 1.2rem
-}
-
-.btn-wine:hover {
-  filter: brightness(1.15);
-  color: #fff
-}
-
-.btn-wine:active {
-  transform: translateY(2px);
-  box-shadow: var(--inset)
-}
+.btn-brass:hover{filter:brightness(1.12);color:#1c0b04}
+.btn-brass:active{transform:translateY(2px);box-shadow:var(--inset)}
+.btn-wine{background:linear-gradient(145deg,#a82638,var(--primary));color:var(--text);border:1px solid #000;border-radius:8px;box-shadow:var(--raised);padding:.5rem 1.2rem}
+.btn-wine:hover{filter:brightness(1.15);color:#fff}
+.btn-wine:active{transform:translateY(2px);box-shadow:var(--inset)}
 
 /* การ์ด/แผ่นป้าย */
-.plate {
-  background: linear-gradient(160deg, #2b2726, #1c1918);
-  border: 1px solid #000;
-  border-radius: 14px;
-  box-shadow: var(--raised);
+.plate{
+  background:linear-gradient(160deg,#2b2726,#1c1918);border:1px solid #000;border-radius:14px;
+  box-shadow:var(--raised);
 }
-
-.form-control,
-.form-select {
-  background: #0f0e0e;
-  color: var(--text);
-  border: 1px solid #000;
-  box-shadow: var(--inset);
-  border-radius: 8px;
+.form-control,.form-select{
+  background:#0f0e0e;color:var(--text);border:1px solid #000;box-shadow:var(--inset);border-radius:8px;
 }
-
-.form-control:focus,
-.form-select:focus {
-  background: #0f0e0e;
-  color: var(--text);
-  border-color: var(--accent);
-  box-shadow: var(--inset), 0 0 0 .2rem rgba(255, 90, 31, .3)
-}
-
-.form-control::placeholder {
-  color: #8a7f78
-}
+.form-control:focus,.form-select:focus{background:#0f0e0e;color:var(--text);border-color:var(--accent);box-shadow:var(--inset),0 0 0 .2rem rgba(255,90,31,.3)}
+.form-control::placeholder{color:#8a7f78}
 
 /* 4) ส่วนต่างๆ */
-/* Hero carousel */
-.hero  {
-  height: min(86vh, 720px);
-  min-height: 480px;
-  background-size: cover;
-  background-position: center
-}
-
-.hero-header {
-    position: relative;
-    overflow: hidden;
-}
-
-.hero-slides {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-}
-
-.hero-slide {
-    position: absolute;
-    inset: 0;
-    background-position: center center;
-    background-repeat: no-repeat;
-    background-size: cover;
-    opacity: 0;
-    transition: opacity 1.5s ease-in-out;   /* ความเร็วการเฟด (ต้องตรงกับ FADE_MS ใน js/hero-banner.js) */
-}
-
-.hero-slide.prev   { opacity: 1; z-index: 1; }   /* ภาพเดิม: ค้างไว้ด้านล่างระหว่างที่ภาพใหม่ค่อยๆ ชัดขึ้น */
-.hero-slide.active { opacity: 1; z-index: 2; }   /* ภาพใหม่: ค่อยๆ ชัดซ้อนขึ้นมา */
-
-/* เงาดำบางๆ ให้ตัวหนังสืออ่านง่ายไม่ว่าภาพจะสว่างแค่ไหน (ลบได้ถ้าไม่ต้องการ) */
-.hero-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    background: rgba(0, 0, 0, .35);
-    pointer-events: none;
-}
-
-.hero-header > .container {
-    position: relative;
-    z-index: 4;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .hero-slide { transition-duration: .01s; }
-}
-
+/* Hero แบนเนอร์สไลด์ — ความสูงมาจาก aspect-ratio ที่ index.html ตั้งตามสัดส่วนภาพจริง จึงย่อตามหน้าจอ */
+.hero{padding-top:var(--nav-h,76px)}              /* ค่าจริงตั้งโดย setNavH() ใน main.js */
+.hero-header{position:relative;overflow:hidden}
+.hero-slides{position:relative;width:100%;aspect-ratio:16/7;max-height:88vh;overflow:hidden;background:#000}
+.hero-slides:empty{display:none}                  /* ไม่มีภาพ -> ไม่เว้นช่องว่าง */
+.hero-slide{position:absolute;inset:0;background-position:center center;background-repeat:no-repeat;background-size:cover;opacity:0;transition:opacity 1.5s ease-in-out}  /* 1.5s ต้องตรงกับ FADE_MS ใน index.html */
+.hero-slide.prev{opacity:1;z-index:1}             /* ภาพเดิมค้างไว้ด้านล่างระหว่างที่ภาพใหม่ค่อยๆ ชัดขึ้น */
+.hero-slide.active{opacity:1;z-index:2}
+.hero-overlay{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.35);pointer-events:none}
+.hero-header>.container{position:relative;z-index:4}
+@media (prefers-reduced-motion:reduce){.hero-slide{transition-duration:.01s}}
 
 /* ส่วนสลับซ้าย-ขวา: รูปอยู่ในกรอบรูปทองเหลือง */
-.frame {
-  padding: 10px;
-  background: var(--goldgrad);
-  border-radius: 14px;
-  box-shadow: var(--raised)
-}
-
-.frame img {
-  display: block;
-  width: 100%;
-  border-radius: 8px;
-  box-shadow: var(--inset);
-  aspect-ratio: 4/3;
-  object-fit: cover
-}
+.frame{padding:10px;background:var(--goldgrad);border-radius:14px;box-shadow:var(--raised)}
+.frame img{display:block;width:100%;border-radius:8px;box-shadow:var(--inset);aspect-ratio:4/3;object-fit:cover}
 
 /* สถิติ */
-.stat {
-  padding: 2rem 1rem;
-  text-align: center
-}
-
-.stat b {
-  display: block;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 3rem;
-  color: var(--accent);
-  text-shadow: 0 2px 0 #000
-}
+.stat{padding:2rem 1rem;text-align:center}
+.stat b{display:block;font-family:'Cormorant Garamond',serif;font-size:3rem;color:var(--accent);text-shadow:0 2px 0 #000}
 
 /* คำรับรอง */
-.quote {
-  padding: 2.5rem 2rem;
-  text-align: center;
-  max-width: 720px;
-  margin: auto
-}
-
-.quote p {
-  font-size: 1.2rem;
-  font-style: italic
-}
-
-.quote .carousel-control-prev,
-.quote .carousel-control-next {
-  display: none
-}
+.quote{padding:2.5rem 2rem;text-align:center;max-width:720px;margin:auto}
+.quote p{font-size:1.2rem;font-style:italic}
+.quote .carousel-control-prev,.quote .carousel-control-next{display:none}
 
 /* สินค้า */
-.product {
-  overflow: hidden;
-  height: 100%;
-  display: flex;
-  flex-direction: column
-}
-
-.product img {
-  aspect-ratio: 1;
-  object-fit: cover;
-  width: 100%
-}
-
-.product .body {
-  padding: 1.2rem;
-  display: flex;
-  flex-direction: column;
-  flex: 1
-}
-
-.price {
-  color: var(--gold);
-  font-size: 1.3rem;
-  font-weight: 700
-}
-
-.chip {
-  background: #0f0e0e;
-  color: var(--text);
-  border: 1px solid #000;
-  box-shadow: var(--raised);
-  border-radius: 50px;
-  padding: .4rem 1.2rem;
-  cursor: pointer;
-  transition: .2s
-}
-
-.chip.active {
-  background: var(--primary);
-  box-shadow: var(--inset)
-}
+.product{overflow:hidden;height:100%;display:flex;flex-direction:column}
+.product img{aspect-ratio:1;object-fit:cover;width:100%}
+.product .body{padding:1.2rem;display:flex;flex-direction:column;flex:1}
+.price{color:var(--gold);font-size:1.3rem;font-weight:700}
+.chip{background:#0f0e0e;color:var(--text);border:1px solid #000;box-shadow:var(--raised);border-radius:50px;padding:.4rem 1.2rem;cursor:pointer;transition:.2s}
+.chip.active{background:var(--primary);box-shadow:var(--inset)}
 
 /* ชำระเงิน */
-.cart-row {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  padding: 1rem 0;
-  border-bottom: 1px dashed #4a403b
-}
-
-.cart-row img {
-  width: 64px;
-  height: 64px;
-  border-radius: 8px;
-  object-fit: cover
-}
-
-.qty button {
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  line-height: 1
-}
+.cart-row{display:flex;gap:1rem;align-items:center;padding:1rem 0;border-bottom:1px dashed #4a403b}
+.cart-row img{width:64px;height:64px;border-radius:8px;object-fit:cover}
+.qty button{width:30px;height:30px;padding:0;line-height:1}
 
 /* ฟุตเตอร์บรรทัดเดียว */
-.footer {
-  background: #0e0d0d;
-  border-top: 2px solid var(--gold);
-  padding: 1.4rem 0;
-  box-shadow: 0 -6px 18px rgba(0, 0, 0, .6)
-}
-
-.footer .social a {
-  display: inline-grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  margin-left: .4rem;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #2f2a28, #1a1716);
-  box-shadow: var(--raised);
-  color: var(--gold)
-}
-
-.footer .social a:hover {
-  color: var(--accent)
-}
+.footer{background:#0e0d0d;border-top:2px solid var(--gold);padding:1.4rem 0;box-shadow:0 -6px 18px rgba(0,0,0,.6)}
+.footer .social a{display:inline-grid;place-items:center;width:38px;height:38px;margin-left:.4rem;border-radius:50%;background:linear-gradient(145deg,#2f2a28,#1a1716);box-shadow:var(--raised);color:var(--gold)}
+.footer .social a:hover{color:var(--accent)}
 
 /* ปุ่มกลับขึ้นบน */
-#toTop {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  border: 1px solid #8a2f0c;
-  background: var(--brass);
-  box-shadow: var(--raised);
-  opacity: 0;
-  pointer-events: none;
-  transition: .3s;
-  z-index: 1030
-}
-
-#toTop.show {
-  opacity: 1;
-  pointer-events: auto
-}
+#toTop{position:fixed;right:20px;bottom:20px;width:46px;height:46px;border-radius:50%;border:1px solid #8a2f0c;background:var(--brass);box-shadow:var(--raised);opacity:0;pointer-events:none;transition:.3s;z-index:1030}
+#toTop.show{opacity:1;pointer-events:auto}
 
 /* 5) แอนิเมชันเฟดอินเมื่อเลื่อน */
-.reveal {
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity .8s ease, transform .8s ease
-}
-
-.reveal.in {
-  opacity: 1;
-  transform: none
-}
-
-@media (prefers-reduced-motion:reduce) {
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none
-  }
-
-  html {
-    scroll-behavior: auto
-  }
-}
-
-@media (max-width:767px) {
-  .section {
-    padding: 3.5rem 0
-  }
-
-  .hero .caption-box {
-    left: 5%;
-    right: 5%;
-    padding: 1.4rem
-  }
-}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+@media (max-width:767px){.section{padding:3.5rem 0}.hero .caption-box{left:5%;right:5%;padding:1.4rem}}
 
 /* ธีมเร่าร้อน: แสงเปลวไฟเรืองที่ปุ่มและการ์ดเมื่อชี้เมาส์ */
-.btn-brass:hover,
-.btn-wine:hover {
-  box-shadow: var(--raised), 0 0 18px var(--glow)
-}
-
-.product {
-  transition: transform .3s, box-shadow .3s
-}
-
-.product:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--raised), 0 0 26px rgba(139, 30, 45, .65)
-}
-
-.brand span,
-.price,
-.stat b {
-  text-shadow: 0 0 14px var(--glow), 0 2px 0 #000
-}
+.btn-brass:hover,.btn-wine:hover{box-shadow:var(--raised),0 0 18px var(--glow)}
+.product{transition:transform .3s,box-shadow .3s}
+.product:hover{transform:translateY(-4px);box-shadow:var(--raised),0 0 26px rgba(139,30,45,.65)}
+.brand span,.price,.stat b{text-shadow:0 0 14px var(--glow),0 2px 0 #000}
 
 /* ปุ่มรถเข็นบนแถบเมนู: ปุ่มกลมนูน มีป้ายจำนวนมุมขวาบน */
-.cart-btn {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid #000;
-  color: var(--accent);
-  background: linear-gradient(145deg, #2f2a28, #1a1716);
-  box-shadow: var(--raised);
-  transition: transform .15s, color .2s
-}
-
-.cart-btn:hover {
-  color: var(--gold)
-}
-
-.cart-btn:active {
-  transform: translateY(2px);
-  box-shadow: var(--inset)
-}
-
-.cart-btn .cart-badge {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  min-width: 20px;
-  text-align: center;
-  line-height: 20px;
-  padding: 0 .3rem
-}
+.cart-btn{position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid #000;color:var(--accent);
+  background:linear-gradient(145deg,#2f2a28,#1a1716);box-shadow:var(--raised);transition:transform .15s,color .2s}
+.cart-btn:hover{color:var(--gold)}
+.cart-btn:active{transform:translateY(2px);box-shadow:var(--inset)}
+.cart-btn .cart-badge{position:absolute;top:-6px;right:-6px;min-width:20px;text-align:center;line-height:20px;padding:0 .3rem}
 
 /* ลิ้นชักตะกร้าเลื่อนเข้าจากด้านขวา */
-.cart-drawer {
-  width: min(400px, 92vw) !important;
-  background: linear-gradient(160deg, #2b2726, #1c1918);
-  color: var(--text);
-  border-left: 2px solid var(--gold);
-  box-shadow: -12px 0 30px rgba(0, 0, 0, .7)
-}
-
-.cart-drawer .offcanvas-header {
-  border-bottom: 1px dashed #4a403b
-}
-
-.drawer-foot {
-  padding: 1.2rem;
-  background: #0e0d0d;
-  box-shadow: var(--inset)
-}
+.cart-drawer{width:min(400px,92vw)!important;background:linear-gradient(160deg,#2b2726,#1c1918);color:var(--text);
+  border-left:2px solid var(--gold);box-shadow:-12px 0 30px rgba(0,0,0,.7)}
+.cart-drawer .offcanvas-header{border-bottom:1px dashed #4a403b}
+.drawer-foot{padding:1.2rem;background:#0e0d0d;box-shadow:var(--inset)}
 
 /* ข้อความหมวดหมู่ในการ์ดสินค้า: ทองสว่าง อ่านชัดบนพื้นเข้ม */
-.cat-label {
-  color: #FFCB7A;
-  font-weight: 600;
-  letter-spacing: .03em;
-  text-shadow: 0 0 10px rgba(255, 203, 122, .45)
-}
+.cat-label{color:#FFCB7A;font-weight:600;letter-spacing:.03em;text-shadow:0 0 10px rgba(255,203,122,.45)}
 
 /* ===== เนื้อหาจากหน้าเก่า: แถบรองรับชำระเงิน / ปุ่ม LINE / การ์ดคลิกได้ ===== */
-.pay-chip {
-  background: #0f0e0e;
-  border: 1px solid #000;
-  box-shadow: var(--raised);
-  border-radius: 50px;
-  padding: .3rem 1rem;
-  font-size: .85rem;
-  color: var(--gold)
-}
-
-.product.clickable {
-  cursor: pointer
-}
-
-.product.clickable:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--raised), 0 0 22px rgba(139, 30, 45, .65)
-}
-
-.line-float {
-  position: fixed;
-  right: 14px;
-  bottom: 78px;
-  width: 68px;
-  height: 68px;
-  z-index: 1030;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .6));
-  transition: transform .2s
-}
-
-.line-float:hover {
-  transform: scale(1.08)
-}
-
-.line-float img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain
-}
+.pay-chip{background:#0f0e0e;border:1px solid #000;box-shadow:var(--raised);border-radius:50px;padding:.3rem 1rem;font-size:.85rem;color:var(--gold)}
+.product.clickable{cursor:pointer}
+.product.clickable:hover{transform:translateY(-4px);box-shadow:var(--raised),0 0 22px rgba(139,30,45,.65)}
+.line-float{position:fixed;right:14px;bottom:78px;width:68px;height:68px;z-index:1030;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6));transition:transform .2s}
+.line-float:hover{transform:scale(1.08)}.line-float img{width:100%;height:100%;object-fit:contain}
 
 /* ===== หน้าชำระเงิน ===== */
-.sticky-sum {
-  position: sticky;
-  top: 90px
-}
-
-.steps {
-  display: flex;
-  gap: .5rem;
-  list-style: none;
-  padding: 0;
-  margin: 0 0 1.5rem
-}
-
-.steps li {
-  flex: 1;
-  text-align: center;
-  padding: .5rem;
-  border-radius: 8px;
-  background: #0f0e0e;
-  box-shadow: var(--inset);
-  font-size: .9rem;
-  color: #8a7f78
-}
-
-.steps li.on {
-  background: linear-gradient(145deg, #a82638, var(--primary));
-  color: var(--text);
-  box-shadow: var(--raised)
-}
-
-.ship-card {
-  padding: 1.2rem;
-  border-radius: 12px;
-  background: #0f0e0e;
-  box-shadow: var(--inset)
-}
-
-.pay-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: .5rem;
-  min-height: 130px;
-  height: 100%;
-  padding: 1rem;
-  border-radius: 14px;
-  cursor: pointer;
-  background: linear-gradient(160deg, #2b2726, #1c1918);
-  border: 1px solid #000;
-  box-shadow: var(--raised);
-  transition: .2s
-}
-
-.pay-card input {
-  position: absolute;
-  opacity: 0
-}
-
-.pay-card:hover {
-  transform: translateY(-3px)
-}
-
-.pay-card:has(input:checked) {
-  border-color: var(--accent);
-  box-shadow: var(--inset), 0 0 16px var(--glow)
-}
-
-.pay-card:has(input:focus-visible) {
-  outline: 2px solid var(--gold)
-}
-
-.payment-logo {
-  max-width: 110px;
-  max-height: 50px;
-  object-fit: contain
-}
-
-.pay-banner {
-  width: 100%;
-  max-width: 340px;
-  border-radius: 12px;
-  box-shadow: var(--raised)
-}
-
-.modal-waiting {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, .6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2000
-}
-
-.modal-content.plate {
-  color: var(--text)
-}
+.sticky-sum{position:sticky;top:90px}
+.steps{display:flex;gap:.5rem;list-style:none;padding:0;margin:0 0 1.5rem}
+.steps li{flex:1;text-align:center;padding:.5rem;border-radius:8px;background:#0f0e0e;box-shadow:var(--inset);font-size:.9rem;color:#8a7f78}
+.steps li.on{background:linear-gradient(145deg,#a82638,var(--primary));color:var(--text);box-shadow:var(--raised)}
+.ship-card{padding:1.2rem;border-radius:12px;background:#0f0e0e;box-shadow:var(--inset)}
+.pay-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;min-height:130px;height:100%;padding:1rem;border-radius:14px;cursor:pointer;
+  background:linear-gradient(160deg,#2b2726,#1c1918);border:1px solid #000;box-shadow:var(--raised);transition:.2s}
+.pay-card input{position:absolute;opacity:0}
+.pay-card:hover{transform:translateY(-3px)}
+.pay-card:has(input:checked){border-color:var(--accent);box-shadow:var(--inset),0 0 16px var(--glow)}
+.pay-card:has(input:focus-visible){outline:2px solid var(--gold)}
+.payment-logo{max-width:110px;max-height:50px;object-fit:contain}
+.pay-banner{width:100%;max-width:340px;border-radius:12px;box-shadow:var(--raised)}
+.modal-waiting{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:2000}
+.modal-content.plate{color:var(--text)}
 
 /* ===== ใบเสร็จ A5 (กระดาษขาว) ===== */
-.receipt-modal .modal-body {
-  background: #0f0e0e
-}
-
-.receipt-area {
-  width: 148mm;
-  min-height: 210mm;
-  max-width: 100%;
-  margin: 0 auto;
-  padding: 10mm;
-  background: #fff;
-  color: #111;
-  font-size: 10pt;
-  line-height: 1.45;
-  box-shadow: 0 5px 24px rgba(0, 0, 0, .5)
-}
-
-.receipt-heading {
-  display: flex;
-  justify-content: space-between;
-  gap: 5mm
-}
-
-.receipt-store {
-  display: flex;
-  align-items: center;
-  gap: 3mm
-}
-
-.receipt-logo {
-  width: 22mm;
-  height: 22mm;
-  object-fit: contain
-}
-
-.receipt-store-name {
-  font: 20pt Arial, sans-serif;
-  margin-bottom: 1mm
-}
-
-.receipt-meta {
-  text-align: right;
-  white-space: nowrap
-}
-
-.receipt-title {
-  margin: 9mm 0 8mm;
-  text-align: center;
-  font-size: 23pt;
-  font-weight: 500;
-  color: #111
-}
-
-.receipt-customer {
-  min-height: 20mm;
-  margin-bottom: 7mm;
-  font-size: 11pt
-}
-
-.receipt-items-title {
-  padding-bottom: 2mm;
-  margin-bottom: 2mm;
-  border-bottom: 1px solid #111;
-  font-size: 13pt
-}
-
-.receipt-table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-  color: #111
-}
-
-.receipt-table th {
-  padding: 2mm 1.5mm;
-  border-bottom: 1px solid #111;
-  text-align: left;
-  font-weight: 500
-}
-
-.receipt-table td {
-  padding: 2mm 1.5mm;
-  vertical-align: top;
-  overflow-wrap: anywhere;
-  background: none;
-  color: #111
-}
-
-.receipt-index,
-.receipt-quantity {
-  width: 16mm;
-  text-align: center !important
-}
-
-.receipt-price {
-  width: 27mm;
-  text-align: right !important;
-  white-space: nowrap
-}
-
-.receipt-summary {
-  display: flex;
-  justify-content: space-between;
-  gap: 6mm;
-  margin-top: 8mm;
-  padding-top: 4mm;
-  border-top: 1px solid #111
-}
-
-.receipt-baht-text {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2mm 3mm;
-  border-radius: 3mm;
-  background: #e9eef2;
-  text-align: center;
-  font-size: 12pt
-}
-
-.receipt-totals {
-  width: 65mm
-}
-
-.receipt-totals>div {
-  display: flex;
-  justify-content: space-between;
-  padding: 1mm 0
-}
-
-.receipt-net {
-  margin-top: 1mm;
-  font-size: 13pt;
-  font-weight: 700
-}
-
-.receipt-footer {
-  margin-top: 22mm
-}
-
-@media(max-width:600px) {
-  .receipt-area {
-    padding: 20px;
-    min-height: 0
-  }
-
-  .receipt-heading,
-  .receipt-summary {
-    flex-direction: column
-  }
-
-  .receipt-totals {
-    width: 100%
-  }
-}
-
-@media print {
-  @page {
-    size: A5 portrait;
-    margin: 0
-  }
-
-  body * {
-    visibility: hidden !important
-  }
-
-  #receiptModal,
-  #receiptModal * {
-    visibility: visible !important
-  }
-
-  #receiptModal {
-    display: block !important;
-    position: absolute !important;
-    inset: 0 auto auto 0 !important;
-    width: 100%;
-    overflow: visible !important;
-    background: #fff !important
-  }
-
-  #receiptModal .modal-dialog {
-    max-width: none;
-    margin: 0;
-    transform: none !important
-  }
-
-  #receiptModal .modal-content {
-    border: 0;
-    background: #fff;
-    box-shadow: none
-  }
-
-  #receiptModal .modal-header,
-  #receiptModal .modal-footer,
-  .modal-backdrop {
-    display: none !important
-  }
-
-  #receiptModal .modal-body {
-    padding: 0 !important;
-    background: #fff;
-    overflow: visible !important
-  }
-
-  .receipt-area {
-    margin: 0;
-    box-shadow: none
-  }
+.receipt-modal .modal-body{background:#0f0e0e}
+.receipt-area{width:148mm;min-height:210mm;max-width:100%;margin:0 auto;padding:10mm;background:#fff;color:#111;font-size:10pt;line-height:1.45;box-shadow:0 5px 24px rgba(0,0,0,.5)}
+.receipt-heading{display:flex;justify-content:space-between;gap:5mm}
+.receipt-store{display:flex;align-items:center;gap:3mm}
+.receipt-logo{width:22mm;height:22mm;object-fit:contain}
+.receipt-store-name{font:20pt Arial,sans-serif;margin-bottom:1mm}
+.receipt-meta{text-align:right;white-space:nowrap}
+.receipt-title{margin:9mm 0 8mm;text-align:center;font-size:23pt;font-weight:500;color:#111}
+.receipt-customer{min-height:20mm;margin-bottom:7mm;font-size:11pt}
+.receipt-items-title{padding-bottom:2mm;margin-bottom:2mm;border-bottom:1px solid #111;font-size:13pt}
+.receipt-table{width:100%;border-collapse:collapse;table-layout:fixed;color:#111}
+.receipt-table th{padding:2mm 1.5mm;border-bottom:1px solid #111;text-align:left;font-weight:500}
+.receipt-table td{padding:2mm 1.5mm;vertical-align:top;overflow-wrap:anywhere;background:none;color:#111}
+.receipt-index,.receipt-quantity{width:16mm;text-align:center!important}
+.receipt-price{width:27mm;text-align:right!important;white-space:nowrap}
+.receipt-summary{display:flex;justify-content:space-between;gap:6mm;margin-top:8mm;padding-top:4mm;border-top:1px solid #111}
+.receipt-baht-text{flex:1;display:flex;align-items:center;justify-content:center;padding:2mm 3mm;border-radius:3mm;background:#e9eef2;text-align:center;font-size:12pt}
+.receipt-totals{width:65mm}.receipt-totals>div{display:flex;justify-content:space-between;padding:1mm 0}
+.receipt-net{margin-top:1mm;font-size:13pt;font-weight:700}
+.receipt-footer{margin-top:22mm}
+@media(max-width:600px){.receipt-area{padding:20px;min-height:0}.receipt-heading,.receipt-summary{flex-direction:column}.receipt-totals{width:100%}}
+@media print{
+  @page{size:A5 portrait;margin:0}
+  body *{visibility:hidden!important}
+  #receiptModal,#receiptModal *{visibility:visible!important}
+  #receiptModal{display:block!important;position:absolute!important;inset:0 auto auto 0!important;width:100%;overflow:visible!important;background:#fff!important}
+  #receiptModal .modal-dialog{max-width:none;margin:0;transform:none!important}
+  #receiptModal .modal-content{border:0;background:#fff;box-shadow:none}
+  #receiptModal .modal-header,#receiptModal .modal-footer,.modal-backdrop{display:none!important}
+  #receiptModal .modal-body{padding:0!important;background:#fff;overflow:visible!important}
+  .receipt-area{margin:0;box-shadow:none}
 }
 
 /* ===== ปรับสี: การ์ดสินค้า / ปุ่ม / กล่องฟอร์มชำระเงิน ===== */
 /* การ์ดสินค้า: พื้นครีม #FDF5E7 -> ข้อความเปลี่ยนเป็นสีเข้มเพื่อให้อ่านชัด */
-.plate.product {
-  background: #FDF5E7;
-  color: #2b1d14;
-  border-color: #d9c9ae
-}
-
-.product .cat-label {
-  color: #8B1E2D;
-  text-shadow: none
-}
-
-.product .price {
-  color: #8B1E2D;
-  text-shadow: none
-}
-
-.product .body small[style] {
-  color: #8B1E2D !important
-}
-
+.plate.product{background:#FDF5E7;color:#2b1d14;border-color:#d9c9ae}
+.product .cat-label{color:#8B1E2D;text-shadow:none}
+.product .price{color:#8B1E2D;text-shadow:none}
+.product .body small[style]{color:#8B1E2D!important}
 /* ปุ่ม "ใส่ตะกร้า" = #f03202, ปุ่ม "สินค้าหมด" = #ebf2f1 */
-.product .btn-wine.add {
-  background: #f03202;
-  color: #fff;
-  border: 1px solid #b32500
-}
-
-.product .btn-wine.add:hover {
-  background: #ff4a1a;
-  color: #fff
-}
-
-.product .btn-wine.add:disabled {
-  background: #ebf2f1;
-  color: #5b6470;
-  border: 1px solid #c5d0cf;
-  box-shadow: none;
-  opacity: 1;
-  cursor: not-allowed
-}
+.product .btn-wine.add{background:#f03202;color:#fff;border:1px solid #b32500}
+.product .btn-wine.add:hover{background:#ff4a1a;color:#fff}
+.product .btn-wine.add:disabled{background:#ebf2f1;color:#5b6470;border:1px solid #c5d0cf;box-shadow:none;opacity:1;cursor:not-allowed}
 
 /* หน้าแบบฟอร์มชำระเงิน: กล่องสี #d9cdbd (ข้อความเข้ม) */
-.page-checkout main .plate {
-  background: #d9cdbd;
-  color: #2b1d14;
-  border-color: #b8a891
-}
+.page-checkout main .plate{background:#d9cdbd;color:#2b1d14;border-color:#b8a891}
+.page-checkout main .plate .price{color:#8B1E2D;text-shadow:none}
+.page-checkout .ship-card,.page-checkout .pay-card{background:#d9cdbd;border:1px solid #b8a891;box-shadow:0 4px 10px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.45)}
+.page-checkout .steps li{background:#c9bda9;color:#6b5d4d;box-shadow:inset 0 2px 5px rgba(0,0,0,.2)}
+.page-checkout .steps li.on{background:linear-gradient(145deg,#a82638,var(--primary));color:var(--text);box-shadow:var(--raised)}
+.page-checkout main hr{border-color:#b8a891!important}
 
-.page-checkout main .plate .price {
-  color: #8B1E2D;
-  text-shadow: none
-}
-
-.page-checkout .ship-card,
-.page-checkout .pay-card {
-  background: #d9cdbd;
-  border: 1px solid #b8a891;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .45)
-}
-
-.page-checkout .steps li {
-  background: #c9bda9;
-  color: #6b5d4d;
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .2)
-}
-
-.page-checkout .steps li.on {
-  background: linear-gradient(145deg, #a82638, var(--primary));
-  color: var(--text);
-  box-shadow: var(--raised)
-}
-
-.page-checkout main hr {
-  border-color: #b8a891 !important
-}
+/* ===== แก้หน้าเลื่อนข้างบนมือถือ + ระยะขอบ navbar ===== */
+html,body{max-width:100%;overflow-x:hidden}                            /* กันหน้ากว้างเกินจอจน MENZSHOPS ชิดขอบ */
+.navbar-menz .container{padding-left:1.25rem;padding-right:1.25rem}    /* ขยับโลโก้/ปุ่มรถเข็นเข้ามาด้านใน */
