@@ -1,6 +1,6 @@
 /* =====================================================
-   checkout.js — ขั้นตอนสั่งซื้อ (ฟังก์ชันจากหน้าเก่า)
-   ข้อมูลผู้รับ → ขนส่ง → ชำระเงิน (+แนบสลิป) → ยืนยัน → LINE + Google Sheet → ใบเสร็จ PDF
+   checkout.js — ขั้นตอนสั่งซื้อ
+   ขนส่ง → ปักหมุด (เฉพาะ Delivery) → ข้อมูลผู้รับ → ชำระเงิน (+แนบสลิป) → ยืนยัน → LINE + Google Sheet → ใบเสร็จ PDF
    ต้องโหลดหลัง main.js (ใช้ Cart, find, esc, toast ร่วมกัน)
    ===================================================== */
 const CK = {
@@ -24,8 +24,10 @@ const SHIP = {
   autoGeocode:false,                  // false = ใช้พิกัดตายตัวด้านล่าง (แม่นที่สุด ไม่พึ่งบริการภายนอก) / true = ค้นจากที่อยู่อัตโนมัติ
   geoQueries:['ลุมพินี พาร์ค รัตนาธิเบศร์-งามวงศ์วาน นนทบุรี','Lumpini Park Rattanathibet Ngamwongwan Nonthaburi'],
   origin:{lat:13.863849244862134,lng:100.50279656765136},  // พิกัดจุดต้นทาง (ลุมพินี พาร์ค รัตนาธิเบศร์-งามวงศ์วาน)
-  baseKm:5, baseFee:50,               // ไม่เกิน 5 กม. = 50 บาท
-  perKm:10,                           // เกินนั้นคิดเพิ่มกม.ละ 10 บาท (ปัดขึ้น)
+  baseFee:36,                         // ค่าบริการเริ่มต้น
+  rate1EndKm:20, rate1:7.3,            // กม. 1–20
+  rate2EndKm:30, rate2:8.1,            // กม. 21–30
+  rate3:14,                            // กม. 31 เป็นต้นไป
   maxKm:40,                           // เกิน 40 กม. ไม่รับ Delivery
   roadFactor:1.3,                     // ระยะเส้นตรง × 1.3 ≈ ระยะถนน
   freeOver:0                          // >0 = ส่งฟรีเมื่อยอดสินค้าครบเท่านี้ (0 = ปิด)
@@ -95,7 +97,14 @@ function calcDelivery(){
   ship.km=Math.round(haversine(SHIP.origin.lat,SHIP.origin.lng,ship.lat,ship.lng)*SHIP.roadFactor*10)/10;
   if(ship.km>SHIP.maxKm) ship.fee=null;
   else if(SHIP.freeOver&&subTotal()>=SHIP.freeOver) ship.fee=0;
-  else ship.fee=SHIP.baseFee+Math.max(0,Math.ceil(ship.km-SHIP.baseKm))*SHIP.perKm;
+  else{
+    const km=Math.ceil(ship.km); // คิดเป็นกม.เต็ม ปัดเศษขึ้น
+    const km1=Math.min(km,SHIP.rate1EndKm);
+    const km2=Math.min(Math.max(km-SHIP.rate1EndKm,0),SHIP.rate2EndKm-SHIP.rate1EndKm);
+    const km3=Math.max(km-SHIP.rate2EndKm,0);
+    const distanceFee=km1*SHIP.rate1+km2*SHIP.rate2+km3*SHIP.rate3;
+    ship.fee=Math.round((SHIP.baseFee+distanceFee)*100)/100;
+  }
   $i('distInfo').textContent=ship.fee==null
     ?`ระยะประมาณ ${ship.km} กม. — เกินพื้นที่ให้บริการ Delivery (ไม่เกิน ${SHIP.maxKm} กม.) กรุณาเลือกจุดใหม่หรือใช้ Flash Express`
     :`ระยะประมาณ ${ship.km} กม. — ค่าส่ง ${money(ship.fee)} บาท`;
@@ -179,16 +188,25 @@ function initPlaceSearch(){
   document.addEventListener('click',e=>{if(!e.target.closest('#placeSearch,#placeList'))box.classList.add('d-none')});
 }
 function onShipChange(){
-  ship.type=document.querySelector('input[name=ship]:checked').value;
+  const selected=document.querySelector('input[name=ship]:checked');
+  if(!selected) return;
+  ship.type=selected.value;
   $i('mapBox').classList.toggle('d-none',ship.type!=='delivery');
-  if(ship.type==='delivery'){initMap();setTimeout(()=>map.invalidateSize(),150)}
+  if(ship.type==='delivery'&&step===2){initMap();setTimeout(()=>map.invalidateSize(),150)}
   renderSummary();
 }
 function updateShipOptions(){   // Delivery เลือกได้เฉพาะจังหวัดในกรุงเทพฯ/ปริมณฑล
-  const metro=isMetro($i('province').value), d=document.querySelector('input[name=ship][value=delivery]');
-  d.disabled=!metro; $i('deliveryOpt').classList.toggle('disabled',!metro);
-  $i('deliveryNote').textContent=metro?'':'Delivery ใช้ได้เฉพาะกรุงเทพฯ และปริมณฑล (จังหวัดที่เลือกอยู่นอกพื้นที่)';
-  if(!metro&&ship.type==='delivery'){document.querySelector('input[name=ship][value=flash]').checked=true;onShipChange()}
+  const province=$i('province').value.trim(), outsideRegion=!!province&&!isMetro(province);
+  const d=document.querySelector('input[name=ship][value=delivery]');
+  d.disabled=outsideRegion; $i('deliveryOpt').classList.toggle('disabled',outsideRegion);
+  $i('deliveryNote').textContent=outsideRegion
+    ?'Delivery ใช้ได้เฉพาะกรุงเทพฯ และปริมณฑล (จังหวัดที่เลือกอยู่นอกพื้นที่)'
+    :province?'':'ยืนยันพื้นที่ Delivery หลังกรอกจังหวัดในข้อมูลผู้รับ';
+  if(outsideRegion&&ship.type==='delivery'){
+    document.querySelector('input[name=ship][value=flash]').checked=true;
+    onShipChange();
+    toast('จังหวัดนี้อยู่นอกพื้นที่ Delivery ระบบเปลี่ยนเป็น Flash Express');
+  }
 }
 function validateShip(){
   if(ship.type!=='delivery') return true;
@@ -202,8 +220,13 @@ function lockComplete(){   // ยอดอาจเปลี่ยนเมื�
 
 function initCheckoutPage(){
   resolveOrigin();
-  $i('feeRule').textContent=`ค่าส่งเริ่มต้น ${SHIP.baseFee} บาท (ไม่เกิน ${SHIP.baseKm} กม.) เกินนั้นเพิ่มกม.ละ ${SHIP.perKm} บาท`+(SHIP.freeOver?` · ซื้อครบ ${SHIP.freeOver} บาท ส่งฟรี`:'');
+  $i('feeRule').textContent=`เริ่มต้น ${SHIP.baseFee} บาท · กม. 1–${SHIP.rate1EndKm}: ${SHIP.rate1.toFixed(1)} บาท/กม. · กม. ${SHIP.rate1EndKm+1}–${SHIP.rate2EndKm}: ${SHIP.rate2.toFixed(1)} บาท/กม. · กม. ${SHIP.rate2EndKm+1}+: ${SHIP.rate3} บาท/กม. (ปัดขึ้นเป็นกม.เต็ม)`+(SHIP.freeOver?` · ซื้อครบ ${SHIP.freeOver} บาท ส่งฟรี`:'');
   document.querySelectorAll('input[name=ship]').forEach(r=>r.addEventListener('change',onShipChange));
+  $i('shiptype').addEventListener('click',()=>{
+    if(!getCart().length){toast('ไม่มีสินค้าในตะกร้า');return}
+    onShipChange();
+    showStep(ship.type==='delivery'?2:3);
+  });
   $i('province').addEventListener('change',updateShipOptions);
   initPlaceSearch();
   loadSwal();
@@ -212,13 +235,20 @@ function initCheckoutPage(){
     toast('เปิดจากไฟล์ในเครื่อง (file://) ระบบ LINE/Sheet จะถูกบล็อก กรุณาเปิดผ่านเว็บเซิร์ฟเวอร์หรือโดเมนจริง');
   }
   $i('ordernumber').textContent = Math.floor(10000000+Math.random()*90000000);
-  loadProvince(); renderSummary();
+  loadProvince(); onShipChange(); renderSummary(); showStep(1);
   addEventListener('cartchange', renderSummary);   // แก้จำนวนในลิ้นชักแล้วสรุปรายการอัปเดตตาม
   document.addEventListener('click',e=>{
+    const back=e.target.closest('[data-back-flow]');
+    if(back){e.preventDefault();showStep(ship.type==='delivery'?2:1);return}
     const b=e.target.closest('[data-go]'); if(!b) return;
+    e.preventDefault();
     const to=+b.dataset.go;
-    if(to>step&&step===1){ if(!getCart().length){toast('ไม่มีสินค้าในตะกร้า');return} if(!validateForm())return; }
-    if(to>step&&step===2&&!validateShip())return;
+    if(to===3&&step===2&&!validateShip())return;
+    if(to===4&&step===3){
+      if(!getCart().length){toast('ไม่มีสินค้าในตะกร้า');return}
+      if(!validateForm())return;
+      if(!validateShip()){showStep(2);return}
+    }
     showStep(to);
   });
   document.querySelectorAll('#firstName,#lastName,#email,#address,#zipcode,#tel,#province').forEach(el=>el.addEventListener('input',()=>el.classList.remove('is-invalid')));
@@ -257,11 +287,13 @@ function resetForm(){
   showStep(1);
 }
 function showStep(n){
-  if(n===2) updateShipOptions();
-  if(n<3) lockComplete();
+  if(n===2&&ship.type!=='delivery') n=3;
+  if(n===2){onShipChange();initMap();setTimeout(()=>map.invalidateSize(),150)}
+  if(n<4) lockComplete();
   step=n;
   document.querySelectorAll('[data-step]').forEach(s=>s.classList.toggle('d-none',+s.dataset.step!==n));
-  document.querySelectorAll('[data-pill]').forEach(p=>p.classList.toggle('on',+p.dataset.pill<=n));
+  const stage=n===1?1:n===4?3:2;
+  document.querySelectorAll('[data-pill]').forEach(p=>p.classList.toggle('on',+p.dataset.pill<=stage));
   scrollTo({top:0,behavior:'smooth'});
 }
 function validateForm(){   // บังคับกรอกทุกช่อง + ตรวจรูปแบบ
@@ -341,7 +373,8 @@ async function sendLineMessage(){
 async function sendAll(event){
   event?.preventDefault();
   if(!getCart().length){toast('ไม่มีสินค้าในตะกร้า');return}
-  if(!validateForm()){showStep(1);return}
+  if(!validateForm()){showStep(3);validateForm();return}
+  if(!validateShip()){showStep(2);return}
   if(!selectedPay()){toast('กรุณาเลือกช่องทางชำระเงิน');return}
   showLoading();
   try{
