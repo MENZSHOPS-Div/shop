@@ -956,10 +956,19 @@ function confirmShipment() {
   }
   errEl.style.display = 'none';
 
-  const email = getOrderEmail(currentOrder);   // อาจเป็นค่าว่าง (ไม่มีอีเมล) ก็ยังบันทึกเลขพัสดุลงชีต
+  const email = getOrderEmail(currentOrder);   // อาจเป็นค่าว่าง (ไม่มีอีเมล)
+
+  // ไม่มีอีเมลลูกค้า: ไม่ส่งอีเมล แต่ยังเปลี่ยนสถานะเป็น "สำเร็จ" ตามเดิม
+  if (!email) {
+    alert('ออเดอร์นี้ไม่มีอีเมลลูกค้า จึงไม่ได้ส่งอีเมล\nกรุณาแจ้งเลขพัสดุให้ลูกค้าเอง: ' + tracking);
+    const tInst0 = bootstrap.Modal.getInstance(document.getElementById('trackModal'));
+    if (tInst0) tInst0.hide();
+    changeStatus('สำเร็จ');
+    return;
+  }
 
   if (EMAIL_URL.indexOf('YOUR_') === 0) {
-    errEl.textContent = 'ยังไม่ได้ตั้งค่า EMAIL_URL จึงไม่สามารถบันทึกเลขพัสดุได้';
+    errEl.textContent = 'ยังไม่ได้ตั้งค่า EMAIL_URL จึงไม่สามารถส่งอีเมลได้';
     errEl.style.display = 'block';
     return;
   }
@@ -979,19 +988,12 @@ function confirmShipment() {
       return res.json();
     })
     .then(r => {
-      if (r.sheetSaved !== true) {
+      if (r.ok !== true || r.emailSent !== true) {
         console.error('shipping result:', r);
-        errEl.textContent = 'บันทึกเลขพัสดุลงชีตไม่สำเร็จ'
-          + (r.error ? ': ' + r.error : ' กรุณาตรวจสอบ SHEET_ID, SHEET_NAME และคอลัมน์เลขคำสั่งซื้อใน Apps Script');
+        errEl.textContent = 'ส่งอีเมลหาลูกค้าไม่สำเร็จ' + (r.error ? ': ' + r.error : '');
         errEl.style.display = 'block';
         showLoading(false);
         return;
-      }
-
-      if (!email) alert('บันทึกเลขพัสดุแล้ว แต่ออเดอร์นี้ไม่มีอีเมลลูกค้า จึงไม่ได้ส่งอีเมล');
-      else if (!r.emailSent) {
-        console.error('shipping result:', r);
-        alert('บันทึกเลขพัสดุแล้ว แต่ส่งอีเมลหาลูกค้าไม่สำเร็จ');
       }
 
       const tInst = bootstrap.Modal.getInstance(document.getElementById('trackModal'));
@@ -1000,7 +1002,7 @@ function confirmShipment() {
     })
     .catch(err => {
       console.error('เรียกสคริปต์ไม่สำเร็จ:', err);
-      errEl.textContent = 'บันทึกเลขพัสดุไม่สำเร็จ: ' + err.message;
+      errEl.textContent = 'ส่งอีเมลไม่สำเร็จ: ' + err.message;
       errEl.style.display = 'block';
       showLoading(false);
     });
