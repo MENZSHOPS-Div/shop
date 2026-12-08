@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /Dashboard.html
+Disallow: /login.html
+Disallow: /label.html
+Disallow: /checkout.html
+Disallow: /qrtest.html
+Sitemap: https://www.menzshops.com/sitemap.xml
