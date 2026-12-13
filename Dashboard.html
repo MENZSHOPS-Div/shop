@@ -740,7 +740,7 @@ button:hover {
         <label>password</label>
       </div>
       
-      <button type="button" id="loginbtn">Log In</button>
+      <button type="submit" id="loginbtn">Log In</button>
      <div class="spacein"></div>
     </form>
     
@@ -750,35 +750,72 @@ button:hover {
 
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
 	<script>
-	  document.getElementById("loginbtn").addEventListener("click", function () {
-      const username = document.getElementById("username").value.trim();
-      const password = document.getElementById("password").value.trim();
-      const message = document.getElementById("loginMessage");
-    
-      // ตรวจสอบแบบง่าย
-      if (username === "admin" && password === "666666") {
-       
-      document.getElementById("dashboards").style.display = "block";
-      document.getElementById("login").style.display = "none";
-      } else {
-        alert("ยูสเซอร์เนม หรือ รหัสผ่าน ไม่ถูกต้อง");
-        document.getElementById("username").value ="";
-        document.getElementById("password").value ="";
-        document.getElementById("username").focus();
-   
-      }
+    /* ---------- LOGIN (ตรวจกับชีต login ผ่าน Apps Script) ---------- */
+    let authToken = null;
+
+    function adminRequest(payload) {
+      // ใช้ text/plain เพื่อไม่ให้เบราว์เซอร์ส่ง preflight (Apps Script ไม่รองรับ OPTIONS)
+      return fetch(ADMIN_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).then(r => {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      });
+    }
+
+    document.querySelector("#login form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const userEl = document.getElementById("username");
+      const passEl = document.getElementById("password");
+      const btn = document.getElementById("loginbtn");
+      const username = userEl.value.trim();
+      const password = passEl.value.trim();
+      if (!username || !password) return alert("กรุณากรอก username และ password");
+
+      btn.disabled = true;
+      btn.textContent = "กำลังตรวจสอบ...";
+
+      adminRequest({ action: "login", username, password })
+        .then(result => {
+          if (!result.success) {
+            alert(result.message);
+            passEl.value = "";
+            passEl.focus();
+            return;
+          }
+          authToken = result.token;
+          passEl.value = "";
+          document.getElementById("dashboards").style.display = "block";
+          document.getElementById("login").style.display = "none";
+          loadAll();
+        })
+        .catch(err => {
+          console.error(err);
+          alert("เชื่อมต่อระบบ login ไม่ได้ — ตรวจ ADMIN_URL และการ deploy");
+        })
+        .finally(() => {
+          btn.disabled = false;
+          btn.textContent = "Log In";
+        });
     });
 
-    function backToIndex(){
-           document.getElementById("dashboards").style.display = "none";
-      document.getElementById("login").style.display = "block";
-       document.getElementById("username").value ="";
-        document.getElementById("password").value ="";
-        document.getElementById("username").focus();
-   
+    function backToIndex() {
+      if (authToken) adminRequest({ action: "logout", token: authToken }).catch(() => {});
+      authToken = null;
+      orderData = [];
+      detailMap = {};
+      document.getElementById("orderRows").innerHTML = "";
+      document.getElementById("dashboards").style.display = "none";
+      document.getElementById("login").style.display = "";
+      document.getElementById("username").value = "";
+      document.getElementById("password").value = "";
+      document.getElementById("username").focus();
     }
-	
+
     /* ============================================================
        ENDPOINTS  (เดิมจาก Dashboard.html — แก้ตรงนี้ที่เดียวถ้าเปลี่ยน)
     ============================================================ */
@@ -787,11 +824,11 @@ button:hover {
     // Apps Script สำหรับอัปเดตสถานะ (updateStatus.gs) — วาง URL /exec หลัง deploy
     const UPDATE_URL = "https://script.google.com/macros/s/AKfycbzUrTdD_7lePsSZhzGGU-O3za7tEeIlR-BFdpjWuufE45yGEsybqQc0axayEyNGiPTO2A/exec";
 
-    // === URL สำหรับลบคำสั่งซื้อ — ต้องเปลี่ยนเป็น URL จริงหลัง Deploy Apps Script ที่รองรับ POST ลบข้อมูล ===
-    const DELETE_URL = "https://script.google.com/macros/s/YOUR_DELETE_DEPLOY_ID/exec";
+    // === Login + ลบคำสั่งซื้อ (admin.gs) — วาง URL /exec หลัง Deploy ===
+    const ADMIN_URL = "https://script.google.com/macros/s/YOUR_ADMIN_DEPLOY_ID/exec";
 
     // === URL ของ Apps Script ที่ใช้ส่งอีเมลยืนยันให้ลูกค้า (sendConfirmEmail.gs) — วาง URL /exec หลัง Deploy ===
-    const EMAIL_URL = "https://script.google.com/macros/s/AKfycbwT_mgQi4mlMvC83l2qh7-ZEYWmU0e07yNKK0HVoYJkrKqBmUyFZgi_Cqw6SH4an8s3/exec";
+    const EMAIL_URL = "https://script.google.com/macros/s/AKfycbwRTM615UdTYP1Y4qJkNJzrcOnNu7KqyXnbH5Uo4G-_HCbBsfDH2uwcquvtZkWfFA4_mg/exec";
 
     const NEW_STATUS = "ออเดอร์ใหม่";   // ค่า status ที่ถือว่าเป็นคำสั่งซื้อใหม่
 
@@ -956,55 +993,87 @@ function confirmShipment() {
   }
   errEl.style.display = 'none';
 
-  const email = getOrderEmail(currentOrder);   // อาจเป็นค่าว่าง (ไม่มีอีเมล)
+  const email = getOrderEmail(currentOrder);   // อาจเป็นค่าว่าง (ไม่มีอีเมล) ก็ยังบันทึกเลขพัสดุลงชีต
 
-  // ไม่มีอีเมลลูกค้า: ไม่ส่งอีเมล แต่ยังเปลี่ยนสถานะเป็น "สำเร็จ" ตามเดิม
-  if (!email) {
-    alert('ออเดอร์นี้ไม่มีอีเมลลูกค้า จึงไม่ได้ส่งอีเมล\nกรุณาแจ้งเลขพัสดุให้ลูกค้าเอง: ' + tracking);
-    const tInst0 = bootstrap.Modal.getInstance(document.getElementById('trackModal'));
-    if (tInst0) tInst0.hide();
-    changeStatus('สำเร็จ');
-    return;
-  }
-
-  if (EMAIL_URL.indexOf('YOUR_') === 0) {
-    errEl.textContent = 'ยังไม่ได้ตั้งค่า EMAIL_URL จึงไม่สามารถส่งอีเมลได้';
+  const orderNumber = currentOrder.orderNumber;
+  const showError = msg => {
+    errEl.textContent = msg;
     errEl.style.display = 'block';
-    return;
-  }
+    showLoading(false);
+  };
+  const closeTrackModal = () => {
+    const tInst = bootstrap.Modal.getInstance(document.getElementById('trackModal'));
+    if (tInst) tInst.hide();
+  };
 
   showLoading(true);
+
+  // 1) บันทึกเลขพัสดุลงชีต orders คอลัมน์ J
+  adminRequest({ action: 'tracking', token: authToken, orderNumber: orderNumber, trackingNumber: tracking })
+    .then(result => {
+      if (!result.success) {
+        if (result.code === 'auth') {
+          showLoading(false);
+          closeTrackModal();
+          alert(result.message);
+          backToIndex();
+        } else {
+          showError('บันทึกเลขพัสดุไม่สำเร็จ: ' + result.message);
+        }
+        return;
+      }
+
+      // 2) ส่งอีเมล (ถ้าส่งไม่ได้ เลขพัสดุก็บันทึกแล้ว) แล้วเปลี่ยนสถานะเป็น "สำเร็จ"
+      return sendShippingEmail(orderNumber, email, tracking).then(emailNote => {
+        closeTrackModal();
+        changeStatus('สำเร็จ', status => showShippedAlert(orderNumber, tracking, status, emailNote));
+      });
+    })
+    .catch(err => {
+      console.error(err);
+      showError('เชื่อมต่อระบบบันทึกเลขพัสดุไม่ได้: ' + err.message);
+    });
+}
+
+function showShippedAlert(orderNumber, tracking, status, emailNote) {
+  const ok = !!(status && status.success);
+  const lines = [
+    `คำสั่งซื้อ #${orderNumber}`,
+    `เลขพัสดุ: ${tracking}`,
+    emailNote
+  ];
+  if (!ok) lines.unshift('บันทึกเลขพัสดุแล้ว แต่ยืนยันการอัปเดตสถานะไม่ได้ กรุณาตรวจสอบในตาราง');
+
+  Swal.fire({
+    icon: ok && !emailNote ? 'success' : 'warning',
+    title: ok ? 'อัปเดตสถานะสำเร็จ' : 'กรุณาตรวจสอบสถานะ',
+    html: (ok ? '<b>เลขพัสดุถูกจัดส่งแล้ว</b><br>' : '') + lines.filter(Boolean).map(escapeHtml).join('<br>'),
+    confirmButtonText: 'ตกลง',
+    confirmButtonColor: '#15803d'
+  });
+}
+
+// คืนค่าข้อความเตือนเรื่องอีเมล (ค่าว่าง = ส่งสำเร็จ)
+function sendShippingEmail(orderNumber, email, tracking) {
+  if (!email) return Promise.resolve('ออเดอร์นี้ไม่มีอีเมลลูกค้า จึงไม่ได้ส่งอีเมล');
+
   const sep = EMAIL_URL.includes('?') ? '&' : '?';
   const url = EMAIL_URL + sep
     + 'type=shipping'
-    + '&orderNumber=' + encodeURIComponent(currentOrder.orderNumber)
+    + '&orderNumber=' + encodeURIComponent(orderNumber)
     + '&email=' + encodeURIComponent(email)
     + '&trackingNumber=' + encodeURIComponent(tracking)
     + '&t=' + Date.now();
 
-  fetch(url)
-    .then(res => {
-      if (!res.ok) throw new Error('เซิร์ฟเวอร์ตอบกลับ HTTP ' + res.status);
-      return res.json();
-    })
+  return fetch(url)
+    .then(res => res.json())
     .then(r => {
-      if (r.ok !== true || r.emailSent !== true) {
-        console.error('shipping result:', r);
-        errEl.textContent = 'ส่งอีเมลหาลูกค้าไม่สำเร็จ' + (r.error ? ': ' + r.error : '');
-        errEl.style.display = 'block';
-        showLoading(false);
-        return;
-      }
-
-      const tInst = bootstrap.Modal.getInstance(document.getElementById('trackModal'));
-      if (tInst) tInst.hide();
-      changeStatus('สำเร็จ');
+      if (!r.emailSent) throw new Error(r.error || 'ส่งอีเมลไม่สำเร็จ');
+      return '';
     })
     .catch(err => {
-      console.error('เรียกสคริปต์ไม่สำเร็จ:', err);
-      errEl.textContent = 'ส่งอีเมลไม่สำเร็จ: ' + err.message;
-      errEl.style.display = 'block';
-      showLoading(false);
+      console.error('ส่งอีเมลไม่สำเร็จ:', err);
+      return 'ยืนยันการส่งอีเมลหาลูกค้าไม่ได้ กรุณาตรวจสอบหรือแจ้งลูกค้าด้วยวิธีอื่น';
     });
 }
 
@@ -1155,7 +1224,7 @@ function confirmShipment() {
     }
 
     /* ---------- UPDATE STATUS ---------- */
-    function changeStatus(newStatus) {
+    function changeStatus(newStatus, onDone) {
       if (!currentOrder) return;
 
       showLoading(true);
@@ -1166,8 +1235,10 @@ function confirmShipment() {
         + "&status=" + encodeURIComponent(newStatus)
         + "&t=" + Date.now();   // กัน cache
 
+      let result = null;
       fetch(url)
         .then(res => res.json())
+        .then(r => { result = r; })
         .catch(() => null)   // เผื่ออ่าน response ไม่ได้ ก็ไปต่อ (refresh จะเช็กผลจริงเอง)
         .finally(() => {
           showLoading(false);
@@ -1176,6 +1247,7 @@ function confirmShipment() {
           if (inst) inst.hide();
           // refresh table (ดึงข้อมูลใหม่ จะเห็นสถานะที่อัปเดตแล้ว)
           loadAll();
+          if (onDone) onDone(result);
         });
     }
 
@@ -1197,34 +1269,34 @@ function confirmShipment() {
         return;
       }
 
-      if (!confirm(`คุณต้องการลบ ${selected.length} คำสั่งซื้อที่เลือกใช่หรือไม่?\n\nการลบไม่สามารถกู้คืนได้`)) {
+      const orderNumbers = selected.map(o => o.orderNumber);
+
+      if (!confirm(`คุณต้องการลบ ${selected.length} คำสั่งซื้อใช่หรือไม่?\n\n#${orderNumbers.join(", #")}`)) {
         return;
       }
 
+      const btn = document.getElementById("btnDelete");
+      btn.disabled = true;   // กันกดซ้ำ
       showLoading(true);
 
-      const orderNumbers = selected.map(o => o.orderNumber);
-
-      fetch(DELETE_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderNumbers: orderNumbers })
-      })
-        .then(r => r.json())
+      adminRequest({ action: "delete", token: authToken, orderNumbers: orderNumbers })
         .then(result => {
-          alert(result.message || `ลบ ${result.deletedCount || selected.length} รายการสำเร็จ`);
-          loadAll(); // โหลดใหม่
+          showLoading(false);
+          alert(result.message || (result.success ? "ลบสำเร็จ" : "ลบไม่สำเร็จ"));
+          if (result.code === "auth") backToIndex();
+          else if (result.success) loadAll();
         })
         .catch(err => {
           console.error(err);
-          alert("เกิดข้อผิดพลาดในการลบข้อมูล — ตรวจสอบ DELETE_URL / การ deploy ของ Apps Script");
+          showLoading(false);
+          alert("ไม่ได้รับผลการลบ: " + err.message + "\nระบบจะโหลดข้อมูลใหม่ กรุณาตรวจสอบว่ารายการถูกลบแล้วหรือไม่");
+          loadAll();
         })
-        .finally(() => showLoading(false));
+        .finally(() => { btn.disabled = false; });
     }
 
     function showOrders() { /* หน้าเดียวอยู่แล้ว — เผื่อขยายเมนูภายหลัง */ }
 
-    window.onload = loadAll;
   </script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js" integrity="sha384-89aa4glufciPv46aKltztWQEmk+Tu9W2RhzXr6VcnUUEub7F8+06RcL2RYLCOHUq" crossorigin="anonymous"></script>
