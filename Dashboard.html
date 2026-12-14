@@ -819,13 +819,14 @@ button:hover {
     /* ============================================================
        ENDPOINTS  (เดิมจาก Dashboard.html — แก้ตรงนี้ที่เดียวถ้าเปลี่ยน)
     ============================================================ */
-    const ORDERS_URL = "https://script.google.com/macros/s/AKfycbwxfBjGLgCiW_VsJZ7GhFIw3bO9NQegXRZLM3IPT3vahnRLsqmRhRoWZiY305EKBreS0Q/exec";
-    const DETAIL_URL = "https://script.google.com/macros/s/AKfycbwrBVOEMSBpg5qLyysZ1tYAj1uDKhhKWUnszgpLcIOqQnpuETVCmyH--srAFNhcPD9y/exec";
+    const ADMIN_URL = "https://script.google.com/macros/s/AKfycbxxFtwS5mF5alafd8oR9ziJtGlZU-zaxZiEOTMbXaAc-YOa4_SNfxVrf-qH1ux0Xj_Yqg/exec";
+    const ORDERS_URL = ADMIN_URL + "?action=orders";
+    const DETAIL_URL = ADMIN_URL + "?action=detail";
     // Apps Script สำหรับอัปเดตสถานะ (updateStatus.gs) — วาง URL /exec หลัง deploy
-    const UPDATE_URL = "https://script.google.com/macros/s/AKfycbzUrTdD_7lePsSZhzGGU-O3za7tEeIlR-BFdpjWuufE45yGEsybqQc0axayEyNGiPTO2A/exec";
+    const UPDATE_URL = ADMIN_URL + "?action=update";
 
     // === Login + ลบคำสั่งซื้อ (admin.gs) — วาง URL /exec หลัง Deploy ===
-    const ADMIN_URL = "https://script.google.com/macros/s/AKfycbyPyoI4zgNaRhlzfibblY6TpllSnfxS-gupGem3lttvwl3utiwymWHsfO4P1SEIqyUm3w/exec";
+    // (ADMIN_URL ย้ายไปประกาศด้านบน)
 
     // === URL ของ Apps Script ที่ใช้ส่งอีเมลยืนยันให้ลูกค้า (sendConfirmEmail.gs) — วาง URL /exec หลัง Deploy ===
     const EMAIL_URL = "https://script.google.com/macros/s/AKfycbwRTM615UdTYP1Y4qJkNJzrcOnNu7KqyXnbH5Uo4G-_HCbBsfDH2uwcquvtZkWfFA4_mg/exec";
@@ -852,7 +853,7 @@ button:hover {
     // วันที่แบบไทย (พ.ศ.) เช่น 9 มิ.ย. 2569 19:59
     function thaiDate(dateStr) {
       const d = new Date(dateStr);
-      if (isNaN(d)) return dateStr || "-";
+      if (isNaN(d)) return escapeHtml(dateStr || "-");
       return d.toLocaleString("th-TH", {
         day: "numeric", month: "short", year: "numeric",
         hour: "2-digit", minute: "2-digit"
@@ -889,17 +890,34 @@ button:hover {
         .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
+    // แนบ token ไปกับทุกคำขอ (Apps Script ต้องตรวจ token นี้ฝั่งเซิร์ฟเวอร์จึงจะป้องกันได้จริง)
+    function withToken(url) {
+      return url + (url.includes("?") ? "&" : "?") + "token=" + encodeURIComponent(authToken || "");
+    }
+
+    // ล้าง HTML ที่มาจากชีต: เก็บเฉพาะแท็กจัดรูปแบบพื้นฐาน และตัด attribute ทั้งหมด
+    function safeHtml(html) {
+      const ok = ["BR","B","STRONG","I","EM","UL","OL","LI","P","DIV","SPAN","TABLE","THEAD","TBODY","TR","TH","TD"];
+      const doc = new DOMParser().parseFromString(String(html), "text/html");
+      doc.querySelectorAll("script,style").forEach(el => el.remove());
+      Array.from(doc.body.querySelectorAll("*")).reverse().forEach(el => {
+        if (!ok.includes(el.tagName)) return el.replaceWith(...el.childNodes);
+        Array.from(el.attributes).forEach(a => el.removeAttribute(a.name));
+      });
+      return doc.body.innerHTML;
+    }
+
     /* ---------- LOAD DATA ---------- */
     function loadAll() {
       showLoading(true);
 
-      const pOrders = fetch(ORDERS_URL)
+      const pOrders = fetch(withToken(ORDERS_URL))
         .then(r => { if (!r.ok) throw new Error("โหลดคำสั่งซื้อไม่สำเร็จ"); return r.json(); })
-        .then(data => { orderData = Array.isArray(data) ? data : []; });
+        .then(data => { if (!Array.isArray(data)) throw new Error((data && data.message) || "ไม่มีสิทธิ์หรือข้อมูลไม่ถูกต้อง"); orderData = data; });
 
       // โหลดรายละเอียดสินค้าทั้งหมดมาเก็บเป็น map ไว้ล่วงหน้า (เพื่อแสดงใน modal ทันที)
       detailLoadFailed = false;
-      const pDetail = fetch(DETAIL_URL)
+      const pDetail = fetch(withToken(DETAIL_URL))
         .then(r => r.json())
         .then(list => {
           detailMap = {};
@@ -1065,7 +1083,7 @@ function sendShippingEmail(orderNumber, email, tracking) {
     + '&trackingNumber=' + encodeURIComponent(tracking)
     + '&t=' + Date.now();
 
-  return fetch(url)
+  return fetch(withToken(url))
     .then(res => res.json())
     .then(r => {
       if (!r.emailSent) throw new Error(r.error || 'ส่งอีเมลไม่สำเร็จ');
@@ -1153,7 +1171,7 @@ function sendShippingEmail(orderNumber, email, tracking) {
 
       const productsEl = document.getElementById("m_products");
       if (detail != null && String(detail).trim() !== "") {
-        productsEl.innerHTML = detail;
+        productsEl.innerHTML = safeHtml(detail);
       } else if (detailLoadFailed) {
         productsEl.innerHTML =
           `<span class="text-danger">โหลดข้อมูลรายการสินค้าไม่ได้ — ตรวจ DETAIL_URL / การ deploy ของ Apps Script</span>`;
@@ -1213,7 +1231,7 @@ function sendShippingEmail(orderNumber, email, tracking) {
         + "&email=" + encodeURIComponent(email)
         + "&t=" + Date.now();
 
-      fetch(url)
+      fetch(withToken(url))
         .then(res => res.json())
         .then(r => { if (!r.ok) throw new Error(r.error || "ส่งอีเมลไม่สำเร็จ"); })
         .catch(err => {
@@ -1236,7 +1254,7 @@ function sendShippingEmail(orderNumber, email, tracking) {
         + "&t=" + Date.now();   // กัน cache
 
       let result = null;
-      fetch(url)
+      fetch(withToken(url))
         .then(res => res.json())
         .then(r => { result = r; })
         .catch(() => null)   // เผื่ออ่าน response ไม่ได้ ก็ไปต่อ (refresh จะเช็กผลจริงเอง)
