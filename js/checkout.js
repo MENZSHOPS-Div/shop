@@ -362,13 +362,42 @@ async function postJson(url,body){
   const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok) throw new Error(url+' '+r.status);
 }
+/* ---- เตรียมรูปสลิปส่งไป LINE ----
+   อ่านไฟล์ที่ลูกค้าแนบ -> ย่อและแปลงเป็น JPEG ให้ตรงกับที่ backend รับ
+   (JPEG/PNG เท่านั้น, ต้นฉบับ ≤ 10MB, ภาพตัวอย่าง ≤ 1MB) ไฟล์ HEIC/WebP/ภาพใหญ่ก็ส่งได้ */
+async function loadImageSource(file){
+  if(window.createImageBitmap){ try{ return await createImageBitmap(file); }catch(e){} }
+  return await new Promise((res,rej)=>{
+    const u=URL.createObjectURL(file), im=new Image();
+    im.onload=()=>{URL.revokeObjectURL(u);res(im)};
+    im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('อ่านไฟล์รูปไม่ได้'))};
+    im.src=u;
+  });
+}
+function toJpegDataUrl(src,maxSide,quality){
+  const w=src.width||src.naturalWidth, h=src.height||src.naturalHeight, k=Math.min(1,maxSide/Math.max(w,h));
+  const cv=document.createElement('canvas'); cv.width=Math.max(1,Math.round(w*k)); cv.height=Math.max(1,Math.round(h*k));
+  const ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height);   // พื้นขาว กัน PNG โปร่งใสกลายเป็นดำ
+  ctx.drawImage(src,0,0,cv.width,cv.height);
+  return cv.toDataURL('image/jpeg',quality);
+}
+async function buildSlipPayload(){
+  const f=$i('slip').files[0]; if(!f) return null;
+  const src=await loadImageSource(f);
+  const payload={originalDataUrl:toJpegDataUrl(src,1600,.85), previewDataUrl:toJpegDataUrl(src,400,.7)};
+  if(src.close) src.close();
+  return payload;
+}
 async function sendLineMessage(){
   const d=customerData();
   let m=`📦 ออเดอร์ใหม่\n\nเลขคำสั่งซื้อ : ${d.orderNumber}\nผู้รับ : ${d.name} ${d.lastname}\nโทร : ${d.tel}\nอีเมล : ${d.email}\nที่อยู่ : ${d.address} ${d.province} ${d.zipcode}\n\nรายการสินค้า\n`;
   d.cart.forEach((it,i)=>{m+=`${i+1}. ${it.name} x ${it.count}\n`});
   m+=`\nขนส่ง : ${d.shipping}`+(ship.type==='delivery'?` (${ship.km} กม.) ค่าส่ง ${money(shipFee())} บาท\n📍 ${d.mapUrl}`+(ship.addr?`\nที่อยู่หมุด : ${ship.addr}`:''):' (ฟรี)');
   m+=`\n\nยอดรวม : ${money(cartTotal())} บาท`;
-  await postJson(CK.lineApi,{message:m});
+  let slip=null;   // แนบสลิปไปกับข้อความ LINE (เดิมส่งแค่ {message} จึงไม่มีรูปไปถึง LINE)
+  try{ slip=await buildSlipPayload(); }catch(e){ console.error('เตรียมรูปสลิปไม่สำเร็จ:',e); }
+  if(!slip) m+='\n\n⚠️ แนบสลิปไม่สำเร็จ (อ่านไฟล์รูปไม่ได้) กรุณาตรวจสลิปกับลูกค้า';
+  await postJson(CK.lineApi, slip?{message:m,slip}:{message:m});
 }
 async function sendAll(event){
   event?.preventDefault();
